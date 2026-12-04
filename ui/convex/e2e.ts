@@ -1,6 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { env } from "@/lib/env-convex";
+import { CurrentAcadYear } from "@/lib/acad";
 
 function assertE2E(apiKey: string) {
   if (env.BOT_KEY !== "e2e-telegram-token" || apiKey !== env.API_KEY) {
@@ -94,8 +95,8 @@ export const resetAndSeed = mutation({
         code,
         name: `${code} E2E Course`,
         au: 3,
-        ay: "26/27",
-        semester: "1",
+        ay: CurrentAcadYear.ay,
+        semester: CurrentAcadYear.semester,
         searchText: `${code} ${code} E2E Course`.toLowerCase(),
         isAvailableUE: true,
         isAvailableBD: true,

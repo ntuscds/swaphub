@@ -32,6 +32,15 @@ function resolveAcadYear(
   return acadYear ?? CurrentAcadYear;
 }
 
+function assertCurrentAcadYear(course: { ay: string; semester: string }) {
+  if (
+    course.ay !== CurrentAcadYear.ay ||
+    course.semester !== CurrentAcadYear.semester
+  ) {
+    throw new ConvexError("Course is not offered in the current semester.");
+  }
+}
+
 export const getSelf = query({
   args: {},
   handler: async (ctx) => {
@@ -409,6 +418,7 @@ export const setRequest = mutation({
     if (!course) {
       throw new ConvexError("Course not found.");
     }
+    assertCurrentAcadYear(course);
 
     const courseId = course._id;
 
@@ -1416,6 +1426,7 @@ export const requestSwap = internalMutation({
     if (!course) {
       throw new ConvexError("Course not found.");
     }
+    assertCurrentAcadYear(course);
 
     let middlemanSwapper: typeof targetSwapper | null = null;
     let middlemanSwapperUser: typeof meUser | null = null;
