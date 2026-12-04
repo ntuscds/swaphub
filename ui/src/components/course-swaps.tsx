@@ -660,7 +660,7 @@ export function CourseSwapMatches({
     if (requestsQueryRes.status !== "success") return;
     hasCapturedCheckInRef.current = true;
 
-    const storageKey = `findex:course_check_in:${acadYear}:${code}`;
+    const storageKey = `findex:course_check_in:${acadYear.ay}:${acadYear.semester}:${code}`;
     const now = Date.now();
     let timeSinceLastCheckInMs: number | null = null;
     try {
