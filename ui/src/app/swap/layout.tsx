@@ -17,8 +17,9 @@ export default function Layout({ children }: PropsWithChildren) {
           <h1 className={cn("font-bold tracking-tight", course ? "text-2xl" : "text-3xl sm:text-4xl")}>
             {course ? <Link href="/swap">My Swaps</Link> : "My Swaps"}
           </h1>
-          <p className="mt-1 text-xs text-muted-foreground">
-            AY {CurrentAcadYear.ay} Semester {CurrentAcadYear.semester}
+          <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+            <span>AY {CurrentAcadYear.ay}</span>{" "}
+            <span>Semester {CurrentAcadYear.semester}</span>
           </p>
         </div>
         <SwapRequestModal />

@@ -440,7 +440,7 @@ export function SwapRequestForm({
         }}
       />
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         {error && (
           <Alert variant="destructive">
             <AlertTitle>Error!</AlertTitle>
