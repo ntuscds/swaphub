@@ -24,6 +24,9 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Dev Telegram messages link to 127.0.0.1. Next blocks its dev resources on any
+  // host but localhost, which leaves the page unhydrated and every button dead.
+  allowedDevOrigins: ["127.0.0.1"],
   // Required for `page.mdx` / `page.md` routes in the App Router
   pageExtensions: ["ts", "tsx", "js", "jsx", "md", "mdx"],
   async headers() {
