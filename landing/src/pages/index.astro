@@ -127,34 +127,21 @@ const TEAM = [
       content="Stop Wasting Time, Use SwapHub!"
     />
     <meta name="twitter:image" content="/banner.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
-      rel="stylesheet"
-    />
     <Posthog />
   </head>
   <body
     class="relative flex flex-col items-center overflow-x-hidden bg-background text-foreground"
   >
-    <div
-      id="mouse-glow"
-      aria-hidden="true"
-      class="pointer-events-none fixed inset-0 z-20 transition-all duration-300"
-      style="background: radial-gradient(600px at 50% 50%, rgba(99,102,241,0.12), transparent 100%);"
-    >
-    </div>
     <main class="relative z-10 flex flex-col gap-12 items-center w-full">
-      <div class="relative w-full flex flex-row max-w-ui">
+      <div class="relative grid w-full max-w-[96rem] items-center gap-18 px-6 pt-16 sm:px-10 lg:grid-cols-[46%_54%] lg:gap-0 lg:px-[5%] lg:py-12">
         <div
           id="hero-section-animation-sm"
-          class="absolute top-1/7 left-0 w-full h-3/7 xl:hidden overflow-hidden pointer-events-none"
+          class="pointer-events-none absolute row-start-2 -top-18 left-0 h-18 w-full overflow-hidden lg:hidden"
         >
           <div id="hero-plane-sm-1" class="absolute will-change-transform">
             <svg
-              width="98"
-              height="56"
+              width="70"
+              height="40"
               viewBox="0 0 196 112"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -176,8 +163,8 @@ const TEAM = [
             class="absolute overflow-hidden will-change-transform"
           >
             <svg
-              width="98"
-              height="56"
+              width="70"
+              height="40"
               viewBox="0 0 196 112"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -196,7 +183,7 @@ const TEAM = [
           </div>
         </div>
         <div
-          class="absolute top-0 left-0 w-full h-full hidden xl:block overflow-visible pointer-events-none"
+          class="absolute top-0 left-0 w-full h-full hidden lg:block overflow-visible pointer-events-none"
           id="hero-section-animation-lg"
         >
           <!-- Plane -->
@@ -221,84 +208,65 @@ const TEAM = [
             </svg>
           </div>
         </div>
-        <!-- Header area -->
-        <div
-          class="w-full flex flex-col xl:flex-row max-w-ui items-center z-10"
-        >
-          <div
-            class="flex-2 flex flex-col gap-4 md:gap-6 lg:gap-8 py-20 md:py-24 lg:py-28 px-8 md:px-12 lg:px-16"
-          >
-            <div class="w-full flex flex-col gap-4">
-              <h1
-                class="text-center xl:text-left hero-title font-black text-5xl md:text-6xl lg:text-7xl xl:text-7xl leading-14 sm:leading-16 md:leading-18 lg:leading-20"
-              >
-                Swap Your<br />Indexes<br />Instantly.
-              </h1>
-            </div>
+        <div class="relative flex flex-col items-center gap-7 lg:items-start lg:gap-9">
+          <h1 class="hero-title text-center lg:text-left">
+            Swap Your<br />Indexes<br />Instantly<span class="text-primary-500">.</span>
+          </h1>
 
-            <div
-              class="flex flex-col lg:flex-row gap-2 items-center lg:items-start"
+          <div class="launch-actions">
+            <a
+              href="https://t.me/swaphub_ntu_bot/app"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="launch-button launch-button-telegram"
             >
-              <a
-                href="https://t.me/swaphub_ntu_bot/app"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-md w-fit px-4 py-2.5 h-fit flex flex-row gap-2 lg:gap-2.5 items-center bg-sky-600 text-white transition-colors"
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
               >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"
-                  ></path>
-                </svg>
-                Open in Telegram
-              </a>
-              <a
-                href="https://app.swaphub.ntuscds.com/"
-                class="rounded-md w-fit px-4 py-2.5 h-fit flex flex-row gap-1 lg:gap-2.5 items-center bg-background-300 dark:bg-background-800 text-foreground"
+                <path
+                  d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"
+                ></path>
+              </svg>
+              Open in Telegram
+            </a>
+            <a
+              href="https://app.swaphub.ntuscds.com/"
+              class="launch-button launch-button-web"
+            >
+              Continue on Web
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-arrow-right-icon lucide-arrow-right"
+                ><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"
+                ></path></svg
               >
-                Continue on Web
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="lucide lucide-arrow-right-icon lucide-arrow-right"
-                  ><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"
-                  ></path></svg
-                >
-              </a>
-            </div>
+            </a>
           </div>
-          <div class="flex-2 lg:flex-3 h-full px-8">
-            <Image src={HeroImage} alt="SwapHub Hero" layout="full-width" />
-          </div>
+        </div>
+        <div class="relative w-full max-w-lg justify-self-center lg:max-w-none">
+          <Image src={HeroImage} alt="SwapHub Hero" layout="full-width" />
         </div>
       </div>
 
       <section
         class="w-full flex flex-col gap-8 items-center max-w-ui py-12 px-4 sm:px-6 md:px-8 lg:px-16"
       >
-        <header class="flex flex-col items-center lg:gap-2">
-          <span
-            class="text-primary-500 font-semibold text-xs md:text-sm lg:text-base xl:text-lg uppercase text-center"
-          >
-            The Problem
-          </span>
-          <h2
-            class="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-center leading-10 md:leading-12 lg:leading-14"
-          >
-            We felt the <span class="hero-title">Pain</span>
+        <header class="flex flex-col items-center gap-2">
+          <span class="section-label">The Problem</span>
+          <h2 class="section-title text-center">
+            We felt the pain
           </h2>
         </header>
         <Chat client:only="react" names={NAMES} courses={COURSES} days={DAYS} />
@@ -316,14 +284,8 @@ const TEAM = [
                   class="not-landscape:h-fit landscape:flex-1 flex flex-col gap-4 py-8 md:py-12 lg:py-16 xl:py-20 2xl:py-24 px-8 md:px-12 lg:px-16"
                 >
                   <div class="flex flex-col gap-1 lg:gap-2">
-                    <span
-                      class="text-primary-500 font-semibold text-xs md:text-sm uppercase"
-                    >
-                      See It In Action
-                    </span>
-                    <h2
-                      class="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold leading-8 md:leading-10 xl:leading-12"
-                    >
+                    <span class="section-label">See It In Action</span>
+                    <h2 class="section-title">
                       How SwapHub changes everything!
                     </h2>
                   </div>
@@ -468,7 +430,7 @@ const TEAM = [
           <section class="bg-background sticky w-full flex flex-col">
             <div class="relative w-full flex flex-col">
               <div
-                class="absolute top-0 left-0 w-full h-full hidden xl:block overflow-visible pointer-events-none"
+                class="absolute top-0 left-0 w-full h-full hidden lg:block overflow-visible pointer-events-none"
                 id="bottom-section-animation-lg"
               >
                 <div id="bottom-plane" class="absolute will-change-transform">
@@ -495,16 +457,10 @@ const TEAM = [
               <section
                 class="w-full flex flex-col gap-8 items-center py-16 md:py-20 lg:py-24 px-8 md:px-12 lg:px-16 z-10"
               >
-                <header class="flex flex-col items-center gap-1 lg:gap-2">
-                  <span
-                    class="text-primary-500 font-semibold text-xs md:text-sm lg:text-base xl:text-lg uppercase text-center"
-                  >
-                    The Team
-                  </span>
-                  <h2
-                    class="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-center leading-10 md:leading-12 lg:leading-14"
-                  >
-                    Meet the Team
+                <header class="flex flex-col items-center gap-2">
+                  <span class="section-label">The Team</span>
+                  <h2 class="section-title text-center">
+                    Meet the team
                   </h2>
                 </header>
                 <div
@@ -551,7 +507,7 @@ const TEAM = [
               >
                 <div
                   id="cta-section-animation-sm"
-                  class="absolute top-2/7 left-0 w-full h-3/7 xl:hidden overflow-hidden pointer-events-none"
+                  class="absolute top-2/7 left-0 w-full h-3/7 lg:hidden overflow-hidden pointer-events-none"
                 >
                   <div
                     id="cta-plane-sm-1"
@@ -603,27 +559,17 @@ const TEAM = [
                 <header
                   class="flex flex-col items-center gap-1 lg:gap-3 text-center max-w-3xl z-10"
                 >
-                  <span
-                    class="text-primary-500 font-semibold text-xs md:text-sm lg:text-base xl:text-lg uppercase"
-                  >
-                    Ready to Swap?
-                  </span>
-                  <h2
-                    class="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-center leading-8 md:leading-10 xl:leading-12"
-                  >
-                    Stop Wasting Time,<br />Use <span class="hero-title"
-                      >SwapHub</span
-                    >!
+                  <span class="section-label">Ready to Swap?</span>
+                  <h2 class="section-title text-center">
+                    Stop wasting time,<br />use SwapHub!
                   </h2>
                 </header>
-                <div
-                  class="flex flex-col lg:flex-row gap-2 items-center pb-48 lg:pb-72 z-10"
-                >
+                <div class="launch-actions pb-48 lg:pb-72 z-10">
                   <a
                     href="https://t.me/swaphub_ntu_bot/app"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="rounded-md w-fit px-4 py-2.5 h-fit flex flex-row gap-2 lg:gap-2.5 items-center bg-sky-600 text-white transition-colors"
+                    class="launch-button launch-button-telegram"
                   >
                     <svg
                       width="18"
@@ -640,7 +586,7 @@ const TEAM = [
                   </a>
                   <a
                     href={SIGNIN_URL}
-                    class="rounded-md w-fit px-4 py-2.5 h-fit flex flex-row gap-1 lg:gap-2.5 items-center bg-background-300 dark:bg-background-800 text-foreground"
+                    class="launch-button launch-button-web"
                   >
                     Continue on Web
                     <svg
@@ -818,16 +764,8 @@ const TEAM = [
     </footer>
 
     <script is:inline>
-      const mouseGlow = document.getElementById("mouse-glow");
-
-      if (mouseGlow) {
-        window.addEventListener("mousemove", (event) => {
-          mouseGlow.style.background = `radial-gradient(600px at ${event.clientX}px ${event.clientY}px, rgba(99,102,241,0.12), transparent 80%)`;
-        });
-      }
-
       (() => {
-        const xlQuery = window.matchMedia("(min-width: 1280px)");
+        const desktop = window.matchMedia("(min-width: 64rem)");
         const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
         const initEllipsePlaneAnimation = ({
@@ -886,7 +824,7 @@ const TEAM = [
           };
 
           const updatePlane = () => {
-            if (!xlQuery.matches) return;
+            if (!desktop.matches) return;
 
             const rect = container.getBoundingClientRect();
             const { width, height } = rect;
@@ -931,7 +869,7 @@ const TEAM = [
             resetInitialAnchor();
             updatePlane();
           });
-          xlQuery.addEventListener("change", updatePlane);
+          desktop.addEventListener("change", updatePlane);
         };
 
         initEllipsePlaneAnimation({
@@ -939,11 +877,12 @@ const TEAM = [
           planeId: "hero-plane",
           startAngle: 225,
           endAngle: 315,
+          scaleMultiplier: 0.72,
           getEllipse: (width, height) => ({
-            cx: width / 2,
-            cy: height,
-            rx: width / 2,
-            ry: (height * 2) / 3,
+            cx: width * 0.68,
+            cy: height * 0.71,
+            rx: width * 0.35,
+            ry: height * 0.54,
           }),
         });
 
@@ -966,12 +905,11 @@ const TEAM = [
           containerId,
           planeConfigs,
           direction = "ltr",
-          planeWidth = 98,
+          planeWidth,
+          amplitudeRatio = 0.45,
           pathDurationMs = 8000,
           rotationOffset = 0,
         }) => {
-          const smQuery = window.matchMedia("(max-width: 1279px)");
-
           const container = document.getElementById(containerId);
           if (!container) return;
 
@@ -1020,7 +958,7 @@ const TEAM = [
 
           const getRotation = (px, width, height, params) => {
             const { pathWidth } = getPathBounds(width);
-            const amplitude = height * 0.45;
+            const amplitude = height * amplitudeRatio;
             const dydx = pathDerivative(px, width, params);
             const dydt = amplitude * dydx * pathWidth;
             return (
@@ -1039,14 +977,14 @@ const TEAM = [
             let delayEndTime = performance.now() + delayMs;
 
             const tick = (now) => {
-              if (!smQuery.matches) {
+              if (desktop.matches) {
                 requestAnimationFrame(tick);
                 return;
               }
 
               const { width, height } = container.getBoundingClientRect();
               const midY = height / 2;
-              const amplitude = height * 0.45;
+              const amplitude = height * amplitudeRatio;
               const { xStart, pathWidth } = getPathBounds(width);
 
               if (state === "delay") {
@@ -1102,7 +1040,8 @@ const TEAM = [
             { id: "hero-plane-sm-2", delayMs: 2000 },
           ],
           direction: "ltr",
-          planeWidth: 98,
+          planeWidth: 70,
+          amplitudeRatio: 0.14,
         });
 
         initSmallPlanePathAnimation({

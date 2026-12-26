@@ -126,25 +126,6 @@ function getInitials(name: string) {
     .join("");
 }
 
-const AVATAR_BACKGROUND_COLORS = {
-  primary: "4f46e5,7c3aed,2563eb,0891b2,0d9488",
-  muted: "334155,475569,64748b,0f766e,1d4ed8",
-} as const;
-
-function getInitialsAvatarUrl(label: string, accent: "primary" | "muted") {
-  const params = new URLSearchParams({
-    seed: getInitials(label),
-    size: "128",
-    backgroundColor: AVATAR_BACKGROUND_COLORS[accent],
-    backgroundType: "gradientLinear",
-    backgroundRotation: "45",
-    textColor: "ffffff",
-    fontSize: "45",
-  });
-
-  return `https://api.dicebear.com/7.x/initials/svg?${params.toString()}`;
-}
-
 function Avatar({
   label,
   accent,
@@ -154,17 +135,16 @@ function Avatar({
 }) {
   const accentClass =
     accent === "primary"
-      ? "ring-2 ring-primary-300/40"
-      : "border border-border/80";
+      ? "bg-primary text-primary-foreground"
+      : "bg-muted text-primary-200";
 
   return (
-    <img
-      src={getInitialsAvatarUrl(label, accent)}
-      alt={`${label} avatar`}
-      className={`size-12 shrink-0 rounded-full object-cover ${accentClass}`}
-      width={48}
-      height={48}
-    />
+    <span
+      aria-hidden="true"
+      className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold sm:size-12 sm:text-base ${accentClass}`}
+    >
+      {getInitials(label)}
+    </span>
   );
 }
 
