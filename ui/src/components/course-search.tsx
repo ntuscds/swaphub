@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useDebounce } from "use-debounce";
 import Fuse from "fuse.js";
@@ -12,6 +12,7 @@ import {
   CommandItemBase,
   CommandList,
 } from "./ui/command";
+import { Skeleton } from "./ui/skeleton";
 import { Id } from "../../convex/_generated/dataModel";
 
 type Course = {
@@ -27,9 +28,11 @@ function stripZeros(code: string): string {
 export default function SelectCourseCommand({
   onChange,
   courses,
+  inputRef,
 }: {
   onChange: (value: Course) => void;
-  courses: Course[];
+  courses: Course[] | undefined;
+  inputRef: RefObject<HTMLInputElement | null>;
 }) {
   const parentRef = useRef<HTMLDivElement>(null);
 
@@ -37,7 +40,7 @@ export default function SelectCourseCommand({
   const [debouncedSearch] = useDebounce(search, 120);
 
   const fuse = useMemo(() => {
-    return new Fuse(courses, {
+    return new Fuse(courses ?? [], {
       keys: [
         {
           name: "name",
@@ -56,6 +59,7 @@ export default function SelectCourseCommand({
   }, [courses]);
 
   const filteredOptions = useMemo(() => {
+    if (!courses) return [];
     const query = debouncedSearch.trim().toUpperCase();
     if (!query) return courses;
     const exact = courses.find(course => course.code === query);
@@ -78,6 +82,7 @@ export default function SelectCourseCommand({
   return (
     <Command shouldFilter={false}>
       <CommandInput
+        ref={inputRef}
         placeholder="Search by course code or name"
         className="h-10 text-base"
         onValueChange={setSearch}
@@ -91,7 +96,16 @@ export default function SelectCourseCommand({
           overflow: "auto",
         }}
       >
-        <CommandEmpty>No course found.</CommandEmpty>
+        {courses ? (
+          <CommandEmpty>No course found.</CommandEmpty>
+        ) : (
+          <div role="status" className="flex flex-col gap-2 p-1 pt-2">
+            <span className="sr-only">Loading courses…</span>
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <Skeleton key={i} className="h-9 rounded-lg bg-foreground/10" />
+            ))}
+          </div>
+        )}
         <CommandGroup
           style={{
             height: `${virtualizer.getTotalSize()}px`,
