@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 export default function Layout({ children }: PropsWithChildren) {
   const course = useSelectedLayoutSegment();
   const dashboard = (
-    <div className={course ? "mx-auto max-w-xl" : "mx-auto max-w-4xl px-4 py-7 sm:px-8 sm:py-12"}>
+    <div className={course ? "mx-auto max-w-xl" : "mx-auto max-w-4xl px-4 pt-7 pb-36 sm:px-8 sm:pt-12 lg:pb-12"}>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-x-2 gap-y-4 sm:gap-x-4">
         <div className="flex flex-col gap-3">
           <h1 className={cn("font-bold tracking-tight", course ? "text-2xl" : "text-3xl sm:text-4xl")}>

@@ -85,6 +85,7 @@ export default function SelectCourseCommand({
       />
       <CommandList
         ref={parentRef}
+        className="max-h-none min-h-0 flex-1"
         style={{
           width: "100%",
           overflow: "auto",
