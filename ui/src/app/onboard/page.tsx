@@ -1,4 +1,5 @@
-import { Timetable } from "@/components/timetable";
+import Image from "next/image";
+import type { ReactNode } from "react";
 import { getAuth } from "@/lib/microsoft-auth";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { SignInButton } from "@/components/sign-in-button";
@@ -11,50 +12,75 @@ import { redirect } from "next/navigation";
 import { ALLOWED_DOMAINS, getDefaultUsername } from "@/lib/user";
 import Link from "next/link";
 
-function SignInToMicrosoft({ errorMessages }: { errorMessages: string[] }) {
+function OnboardingStep({
+  illustration,
+  children,
+}: {
+  illustration: "signup" | "link-telegram" | "set-profile";
+  children: ReactNode;
+}) {
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-8 lg:flex-row-reverse lg:justify-between">
-      <div className="flex w-full max-w-[min(80vw,38svh)] justify-center lg:max-w-md lg:[&>svg]:max-w-full">
-        <Timetable />
-      </div>
-      <div className="flex w-full max-w-md flex-col gap-6">
-        <h1 className="text-balance text-center text-4xl font-bold tracking-tight lg:text-left lg:text-6xl lg:leading-[1.06]">
-          Swap your NTU <span className="text-link">class index.</span>
-        </h1>
-        {errorMessages.map((error, index) => (
-          <Alert variant="destructive" key={index}>
-            <AlertTitle>{error}</AlertTitle>
-          </Alert>
-        ))}
-        <div>
-          <SignInButton callbackUrl="/onboard" />
-          <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
-            By signing in, you agree to our{" "}
-            <Link href="/tos" className="text-foreground underline underline-offset-4" target="_blank" rel="noopener noreferrer">
-              Terms of Service
-            </Link>.
-          </p>
-        </div>
+    <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-8 lg:flex-row lg:justify-between">
+      <div className="flex w-full max-w-md flex-col gap-6">{children}</div>
+      <div className="relative h-96 w-full max-w-lg lg:h-[min(70svh,36rem)]">
+        <Image
+          src={`/${illustration}-light.png`}
+          alt=""
+          fill
+          unoptimized
+          className="block object-contain dark:hidden"
+        />
+        <Image
+          src={`/${illustration}-dark.png`}
+          alt=""
+          fill
+          unoptimized
+          className="hidden object-contain dark:block"
+        />
       </div>
     </div>
+  );
+}
+
+function SignInToMicrosoft({ errorMessages }: { errorMessages: string[] }) {
+  return (
+    <OnboardingStep illustration="signup">
+      <h1 className="text-balance text-center text-4xl font-bold tracking-tight lg:text-left lg:text-6xl lg:leading-[1.06]">
+        Swap your NTU <span className="text-link">class index.</span>
+      </h1>
+      {errorMessages.map((error, index) => (
+        <Alert variant="destructive" key={index}>
+          <AlertTitle>{error}</AlertTitle>
+        </Alert>
+      ))}
+      <div>
+        <SignInButton callbackUrl="/onboard" />
+        <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
+          By signing in, you agree to our{" "}
+          <Link href="/tos" className="text-foreground underline underline-offset-4" target="_blank" rel="noopener noreferrer">
+            Terms of Service
+          </Link>.
+        </p>
+      </div>
+    </OnboardingStep>
   );
 }
 
 function VerifyTelegram() {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+    <OnboardingStep illustration="link-telegram">
       <h1 className="text-3xl font-bold tracking-tight">Get requests on Telegram</h1>
       <VerifyTelegramForm />
-    </div>
+    </OnboardingStep>
   );
 }
 
 function SetProfile({ defaultUsername }: { defaultUsername?: string }) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+    <OnboardingStep illustration="set-profile">
       <h1 className="text-3xl font-bold tracking-tight">Set up your profile</h1>
       <SetProfileForm defaultUsername={defaultUsername} />
-    </div>
+    </OnboardingStep>
   );
 }
 
