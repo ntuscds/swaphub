@@ -40,7 +40,11 @@ export const metadata: Metadata = {
   authors: [{ name: "SwapHub" }],
   keywords: ["Swap", "Hub", "ntu", "index swapping", "course planning"],
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/scds-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/scds-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: { url: "/scds-apple-touch-icon.png", sizes: "180x180", type: "image/png" },
   },
   verification: {
     google: "4XCpWGlkSydDocPfvf6b1da29Ern8s4OeUVymB3ztNM",
