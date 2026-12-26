@@ -45,9 +45,13 @@ function OnboardingStep({
 function SignInToMicrosoft({ errorMessages }: { errorMessages: string[] }) {
   return (
     <OnboardingStep illustration="signup">
-      <h1 className="text-balance text-center text-4xl font-bold tracking-tight lg:text-left lg:text-6xl lg:leading-[1.06]">
-        Swap your NTU <span className="text-link">class index.</span>
-      </h1>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-bold tracking-tight">Hey! 👋</h1>
+        <p className="text-muted-foreground">Let&apos;s get you onboarded!</p>
+      </div>
+      <h2 className="text-lg font-semibold">
+        Firstly, sign in with your @e.ntu.edu.sg account.
+      </h2>
       {errorMessages.map((error, index) => (
         <Alert variant="destructive" key={index}>
           <AlertTitle>{error}</AlertTitle>
@@ -69,7 +73,7 @@ function SignInToMicrosoft({ errorMessages }: { errorMessages: string[] }) {
 function VerifyTelegram() {
   return (
     <OnboardingStep illustration="link-telegram">
-      <h1 className="text-3xl font-bold tracking-tight">Get requests on Telegram</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Next, let&apos;s link your Telegram account.</h1>
       <VerifyTelegramForm />
     </OnboardingStep>
   );
@@ -78,7 +82,7 @@ function VerifyTelegram() {
 function SetProfile({ defaultUsername }: { defaultUsername?: string }) {
   return (
     <OnboardingStep illustration="set-profile">
-      <h1 className="text-3xl font-bold tracking-tight">Set up your profile</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Lastly, tell us about yourself.</h1>
       <SetProfileForm defaultUsername={defaultUsername} />
     </OnboardingStep>
   );
