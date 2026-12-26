@@ -156,11 +156,8 @@ function SelectCourseIndexCommand({
                       (w) =>
                         w.type === "your-index" && w.indexId === courseIndex.id
                     ) && (
-                      <span className="text-yellow-600 dark:text-yellow-400 text-xs">
-                        <span className="block lg:hidden">You have this!</span>
-                        <span className="hidden lg:block">
-                          You have this, you don't need to request it!
-                        </span>
+                      <span className="text-warning text-xs">
+                        Your current index
                       </span>
                     )}
                   </div>
@@ -173,8 +170,8 @@ function SelectCourseIndexCommand({
       </CommandList>
       <CommandSeparator />
       {value.length >= limit && limit > 1 && (
-        <div className="text-sm text-red-400 p-4">
-          You can only select up to {limit} course indexes.
+        <div className="text-sm text-warning p-4">
+          Limit of {limit} indexes reached.
         </div>
       )}
     </Command>
@@ -229,7 +226,7 @@ export function SelectCourseIndexCombobox({
         render={
           <Button
             variant="ghost"
-            className="flex-row w-full h-12 border border-input rounded-md flex items-center justify-between px-3 truncate"
+            className="flex-row w-full h-12 border border-input bg-card rounded-xl flex items-center justify-between px-3 truncate"
             disabled={disabled}
             aria-label={ariaLabel}
             // onClick={() => setOpen(true)}
@@ -237,12 +234,12 @@ export function SelectCourseIndexCombobox({
           >
             <span
               className={cn("flex flex-row gap-2 items-center", {
-                "text-foreground": value !== null,
-                "text-muted-foreground": value === null,
+                "text-foreground": value.length > 0,
+                "text-muted-foreground": !value.length,
               })}
             >
               {showInputButtonWarning && (
-                <span className="text-yellow-600 dark:text-yellow-400">
+                <span className="text-warning">
                   <AlertTriangle className="size-3.5" />
                 </span>
               )}
@@ -253,7 +250,7 @@ export function SelectCourseIndexCombobox({
                     .join(
                       ", "
                     )} ${value.length > 3 ? `(+${value.length - 3})` : ""}`
-                : "No Course Indexes Specified"}
+                : limit === 1 ? "Select an index" : "Select indexes"}
             </span>
             <div className="flex flex-row gap-2 items-center">
               <ChevronsUpDown className="opacity-50" />
@@ -396,7 +393,7 @@ export function SwapRequestForm({
           return (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="form-rhf-school">
-                What index do you have?
+                Current index
               </FieldLabel>
               <SelectCourseIndexCombobox
                 value={haveIndex ? [haveIndex] : []}
@@ -426,7 +423,7 @@ export function SwapRequestForm({
           return (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="form-rhf-school">
-                Which indexes do you want?
+                Wanted indexes
               </FieldLabel>
               <SelectCourseIndexCombobox
                 value={wantIndexes}
@@ -453,7 +450,7 @@ export function SwapRequestForm({
 
         {isSuccess && (
           <Alert variant="success">
-            <AlertTitle>Success!</AlertTitle>
+            <AlertTitle>Indexes saved</AlertTitle>
           </Alert>
         )}
 

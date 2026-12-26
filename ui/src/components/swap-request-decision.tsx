@@ -1,249 +1,111 @@
 "use client";
 
-import {
-  DirectSwapArtboard,
-  ThreeWayCycleArtboard,
-} from "@/components/course-swap-artboard";
-import { Alert, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { useAction } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
+import { Loader2 } from "lucide-react";
+import Link from "next/link";
+import { swapTerms, type Exchange } from "@/lib/swap-terms";
+import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
+import { primaryAction, secondaryAction, SwapPass } from "./swap-pass";
+import { Alert, AlertTitle } from "./ui/alert";
+import { Button } from "./ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useConvexActionState } from "@/components/use-convex-mutation-state";
-import { reduceStatus } from "@/lib/swap-request";
-import { api } from "../../convex/_generated/api";
-import { Loader2 } from "lucide-react";
-import { useAction } from "convex/react";
-import type { FunctionReturnType } from "convex/server";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+} from "./ui/dropdown-menu";
+import { useConvexActionState } from "./use-convex-mutation-state";
 
-type SwapRequest = FunctionReturnType<
-  typeof api.actions.getSwapRequestByEncryptedPayload
->;
+type DecisionRequest = Exchange & {
+  requestId: Id<"swap_requests">;
+  isCompleted: boolean;
+};
 
-function hasCurrentUserAccepted(request: SwapRequest): boolean {
-  if (request.iam === "initiator") {
-    return request.initiator.hasAccepted;
-  }
-  if (request.iam === "target") {
-    return request.target.hasAccepted;
-  }
-  return request.middleman?.hasAccepted ?? false;
-}
-
-export function SwapRequestDecision({
-  request: initialRequest,
-  encryptedPayload,
-}: {
-  request: SwapRequest;
-  encryptedPayload: string;
+export function DecisionPass({ request, code, encryptedPayload, warning, unavailable }: {
+  request: DecisionRequest;
+  code: string;
+  encryptedPayload?: string;
+  warning?: string;
+  unavailable?: boolean;
 }) {
-  const [request, setRequest] = useState(initialRequest);
-  const [lastAction, setLastAction] = useState<"accept" | "decline" | null>(
-    null
-  );
-  const handleSwapRequestDecision = useAction(
-    api.actions.handleSwapRequestDecisionByEncryptedPayload
-  );
-  const handleSwapRequestDecisionState = useConvexActionState(
-    handleSwapRequestDecision,
-    {
-      onSuccess: (data) => {
-        setRequest(data);
-      },
-    }
-  );
-
-  const isDecisionDisabled = useMemo(() => {
-    return (
-      handleSwapRequestDecisionState.isPending ||
-      request.isCompleted ||
-      hasCurrentUserAccepted(request)
-    );
-  }, [handleSwapRequestDecisionState.isPending, request]);
-
-  let statusElement: ReactNode = null;
-  if (request.isCompleted) {
-    statusElement =
-      request.initiator.hasAccepted &&
-      request.target.hasAccepted &&
-      (request.middleman === undefined || request.middleman?.hasAccepted) ? (
-        <Badge variant="success">Completed</Badge>
-      ) : (
-        <Badge variant="declined">Declined</Badge>
-      );
-  } else {
-    statusElement = <Badge variant="warning">Pending</Badge>;
-  }
-
+  const decide = useAction(api.actions.handleSwapRequestDecision);
+  const decideByLink = useAction(api.actions.handleSwapRequestDecisionByEncryptedPayload);
+  const state = useConvexActionState(async (action: "accept" | "decline", disable = false) => {
+    const args = { action, shouldMarkAsSwappedIfDecline: disable };
+    const result = encryptedPayload
+      ? await decideByLink({ ...args, encryptedPayload })
+      : await decide({ ...args, requestId: request.requestId });
+    return { result, action };
+  });
+  const current = state.data?.result ?? request;
+  const { viewer, waiting } = swapTerms(current);
+  const closed = unavailable && !current.isCompleted && !state.isPending;
+  const canDecide = !closed && !current.isCompleted && !viewer.hasAccepted && !state.isSuccess;
   return (
-    <div className="h-screen-safe flex flex-col w-full">
-      <div className="flex-1 px-4 pt-12">
-        <div className="flex flex-col gap-2 w-full">
-          <h1 className="w-full text-xl lg:text-2xl font-bold max-w-md">
-            {request.course.code} {request.course.name} Swap Request
-          </h1>
-
-          <div className="w-full">{statusElement}</div>
-
-          <div className="w-full">
-            {request.middleman ? (
-              <ThreeWayCycleArtboard
-                className="h-80 md:h-88 lg:h-96 xl:h-112 2xl:h-128"
-                iam={request.iam}
-                initiator={{
-                  index: request.initiator.index,
-                  username: request.initiator.username,
-                  status: reduceStatus(
-                    request.initiator.hasAccepted,
-                    request.isCompleted
-                  ),
-                }}
-                target={{
-                  index: request.target.index,
-                  username: request.target.username,
-                  status: reduceStatus(
-                    request.target.hasAccepted,
-                    request.isCompleted
-                  ),
-                }}
-                middleman={{
-                  index: request.middleman.index,
-                  username: request.middleman.username,
-                  status: reduceStatus(
-                    request.middleman.hasAccepted,
-                    request.isCompleted
-                  ),
-                }}
-              />
-            ) : (
-              <DirectSwapArtboard
-                className="h-44 md:h-52 lg:h-56 xl:h-64 2xl:h-72"
-                iam={request.iam === "initiator" ? "initiator" : "target"}
-                initiator={{
-                  index: request.initiator.index,
-                  username: request.initiator.username,
-                  status: reduceStatus(
-                    request.initiator.hasAccepted,
-                    request.isCompleted
-                  ),
-                }}
-                target={{
-                  index: request.target.index,
-                  username: request.target.username,
-                  status: reduceStatus(
-                    request.target.hasAccepted,
-                    request.isCompleted
-                  ),
-                }}
-              />
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="sticky bottom-0 border-t border-border bg-background px-4 pt-4 pb-12">
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-3">
-          {handleSwapRequestDecisionState.error && (
-            <Alert variant="destructive">
-              <AlertTitle>
-                Error! {handleSwapRequestDecisionState.error}
-              </AlertTitle>
-            </Alert>
-          )}
-          {handleSwapRequestDecisionState.isSuccess && (
-            <Alert variant="success">
-              <AlertTitle>
-                Success!{" "}
-                {lastAction === "accept"
-                  ? "Request accepted successfully."
-                  : "Request declined successfully."}
-              </AlertTitle>
-            </Alert>
-          )}
-
-          <div className="flex gap-2">
+    <SwapPass exchange={current} code={code}>
+      {state.error && <Alert variant="destructive"><AlertTitle>{state.error}</AlertTitle></Alert>}
+      {state.data && (
+        <Alert variant="success">
+          <AlertTitle>{state.data.action === "accept"
+            ? "Request accepted successfully." : "Request declined successfully."}</AlertTitle>
+        </Alert>
+      )}
+      {canDecide ? (
+        <>
+          {warning && <Alert variant="warning"><AlertTitle>{warning}</AlertTitle></Alert>}
+          <div className="flex gap-3">
             <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    className="flex-1"
-                    disabled={isDecisionDisabled}
-                  >
-                    {handleSwapRequestDecisionState.isPending && (
-                      <Loader2 className="size-4 animate-spin" />
-                    )}
-                    Decline
-                  </Button>
-                }
-              />
-
-              <DropdownMenuContent side="top" align="end" className="w-72">
-                <DropdownMenuItem
-                  onClick={() => {
-                    setLastAction("decline");
-                    handleSwapRequestDecisionState.handle({
-                      encryptedPayload,
-                      action: "decline",
-                      shouldMarkAsSwappedIfDecline: false,
-                    });
-                  }}
-                >
-                  <div className="flex flex-col gap-0.5">
-                    <span>Decline This Request</span>
-                    <span className="text-xs text-muted-foreground">
-                      Only decline this request. Your other requests for this
-                      course will remain active.
-                    </span>
-                  </div>
+              <DropdownMenuTrigger render={
+                <Button variant="outline" className={secondaryAction} disabled={state.isPending}>
+                  Decline
+                </Button>
+              } />
+              <DropdownMenuContent side="top" align="start" className="w-72 max-w-[calc(100vw-2rem)]">
+                <DropdownMenuItem onClick={() => state.handle("decline")}>
+                  Decline This Request
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  variant="destructive"
-                  onClick={() => {
-                    setLastAction("decline");
-                    handleSwapRequestDecisionState.handle({
-                      encryptedPayload,
-                      action: "decline",
-                      shouldMarkAsSwappedIfDecline: true,
-                    });
-                  }}
-                >
+                <DropdownMenuItem variant="destructive" onClick={() => state.handle("decline", true)}>
                   <div className="flex flex-col gap-0.5">
                     <span>Decline and Disable Course Requests</span>
                     <span className="text-xs text-muted-foreground">
-                      Decline all active requests and disables swap requests for
-                      this course
+                      Also declines all other requests for this course.
                     </span>
                   </div>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-
-            <Button
-              className="flex-1"
-              onClick={() => {
-                setLastAction("accept");
-                handleSwapRequestDecisionState.handle({
-                  encryptedPayload,
-                  action: "accept",
-                  shouldMarkAsSwappedIfDecline: false,
-                });
-              }}
-              disabled={isDecisionDisabled}
-            >
-              {handleSwapRequestDecisionState.isPending && (
-                <Loader2 className="size-4 animate-spin" />
-              )}
-              Accept
+            <Button className={primaryAction} disabled={state.isPending} onClick={() => state.handle("accept")}>
+              {state.isPending && <Loader2 className="animate-spin" />} Accept
             </Button>
           </div>
+        </>
+      ) : (
+        <div role="status" className="text-slate-200 wrap-anywhere">
+          {closed ? "This request is no longer pending." :
+            !current.isCompleted ? `Waiting for ${waiting.join(" and ")}` :
+            waiting.length === 0 ? "Coordinate on Telegram and finish the swap in STARS." :
+            !state.data && "Request declined."}
         </div>
+      )}
+    </SwapPass>
+  );
+}
+
+export function SwapRequestDecision({ request, encryptedPayload }: {
+  request: FunctionReturnType<typeof api.actions.getSwapRequestByEncryptedPayload>;
+  encryptedPayload: string;
+}) {
+  return (
+    <main className="h-screen-safe overflow-y-auto bg-[#101624] px-4 py-10 text-white">
+      <div className="mx-auto max-w-md space-y-5">
+        <h1 className="text-xl font-semibold tracking-tight">Swap request</h1>
+        <DecisionPass request={request} code={request.course.code} encryptedPayload={encryptedPayload} />
+        <Link href="/swap" className="inline-block text-sm font-medium text-[#a0efda] hover:underline">
+          My Swaps
+        </Link>
       </div>
-    </div>
+    </main>
   );
 }

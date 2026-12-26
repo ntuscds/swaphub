@@ -19,7 +19,6 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge"; // used in stats cards
 import { getProfileImageUrl } from "@/lib/user";
 import { env } from "@/lib/env";
 import {
@@ -259,87 +258,55 @@ export default function ProfilePage() {
     <HydrationSafeScrollArea className="h-screen-safe">
       <div className="flex flex-col items-center">
         <div className="flex flex-col gap-6 py-4 lg:py-6 xl:py-8 max-w-2xl w-full px-4 pb-20">
-          {/* ── Hero card ── */}
-          <div className="w-full flex flex-col bg-card border border-border rounded-md overflow-hidden mt-10 lg:mt-0">
-            {/* Coloured banner */}
-            <div className="h-16 bg-linear-to-r from-primary-700 via-primary-500 to-primary-400" />
-            {/* Avatar + name row */}
-            <div className="px-5 pb-5 -mt-8 flex flex-row items-end gap-4">
-              <div className="size-16 rounded-full border-4 border-card bg-muted overflow-hidden shrink-0">
-                {isLoading ? (
-                  <Skeleton className="size-full rounded-full" />
-                ) : username ? (
-                  <img
-                    src={getProfileImageUrl(username)}
-                    alt={username}
-                    className="object-cover w-full h-full"
-                  />
-                ) : (
-                  <div className="size-full flex items-center justify-center">
-                    <UserRound className="size-8 text-muted-foreground" />
-                  </div>
-                )}
-              </div>
-              <div className="pb-1 flex flex-col gap-0.5 min-w-0">
-                {isLoading ? (
-                  <>
-                    <Skeleton className="h-5 w-32" />
-                    <Skeleton className="h-3.5 w-48 mt-1" />
-                  </>
-                ) : (
-                  <>
-                    <p className="text-base lg:text-lg font-bold text-foreground truncate">
-                      {username || "—"}
-                    </p>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {self?.email ?? "—"}
-                    </p>
-                  </>
-                )}
-              </div>
+          <div className="flex items-center gap-4">
+            <div className="size-16 shrink-0 overflow-hidden rounded-full bg-muted">
+              {isLoading ? (
+                <Skeleton className="size-full rounded-full" />
+              ) : username ? (
+                <img
+                  src={getProfileImageUrl(username)}
+                  alt={username}
+                  className="object-cover w-full h-full"
+                />
+              ) : (
+                <div className="size-full flex items-center justify-center">
+                  <UserRound className="size-8 text-muted-foreground" />
+                </div>
+              )}
             </div>
+            {isLoading ? (
+              <Skeleton className="h-7 w-32" />
+            ) : (
+              <h1 className="truncate text-2xl font-bold tracking-tight">
+                {username || "My profile"}
+              </h1>
+            )}
           </div>
 
           {/* ── Stats ── */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1 bg-card border border-border rounded-md p-4">
+            <div className="flex flex-col gap-1 bg-card border border-border rounded-xl p-4">
               <span className="text-xs text-muted-foreground uppercase tracking-wide font-medium">
                 Active Swaps
               </span>
               {isLoading ? (
                 <Skeleton className="h-8 w-10" />
               ) : (
-                <div className="flex flex-row items-end gap-2">
-                  <span className="text-2xl lg:text-3xl font-bold text-yellow-500 dark:text-yellow-400">
-                    {activeSwapRequests}
-                  </span>
-                  <Badge
-                    variant="outline"
-                    className="mb-0.5 bg-yellow-100 dark:bg-yellow-500/15 text-yellow-900 dark:text-yellow-500 border-yellow-300 dark:border-none"
-                  >
-                    pending
-                  </Badge>
-                </div>
+                <span className="text-2xl font-bold lg:text-3xl text-link">
+                  {activeSwapRequests}
+                </span>
               )}
             </div>
-            <div className="flex flex-col gap-1 bg-card border border-border rounded-md p-4">
+            <div className="flex flex-col gap-1 bg-card border border-border rounded-xl p-4">
               <span className="text-xs text-muted-foreground uppercase tracking-wide font-medium">
                 Swapped
               </span>
               {isLoading ? (
                 <Skeleton className="h-8 w-10" />
               ) : (
-                <div className="flex flex-row items-end gap-2">
-                  <span className="text-2xl lg:text-3xl font-bold text-green-500 dark:text-green-400">
-                    {matchesFound}
-                  </span>
-                  <Badge
-                    variant="outline"
-                    className="mb-0.5 bg-green-100 dark:bg-green-500/15 text-green-900 dark:text-green-500 border-green-300 dark:border-none"
-                  >
-                    swapped!
-                  </Badge>
-                </div>
+                <span className="text-2xl font-bold lg:text-3xl text-success">
+                  {matchesFound}
+                </span>
               )}
             </div>
           </div>
@@ -361,13 +328,12 @@ export default function ProfilePage() {
                 </Button>
               )}
             </div>
-            <div className="w-full flex flex-col bg-card border border-border rounded-md text-sm">
+            <div className="w-full flex flex-col bg-card border border-border rounded-xl text-sm">
               {isLoading ? (
                 <div className="flex flex-col gap-3 p-4">
                   <Skeleton className="h-4 w-48" />
                   <Skeleton className="h-4 w-36" />
                   <Skeleton className="h-4 w-32" />
-                  <Skeleton className="h-4 w-24" />
                 </div>
               ) : (
                 <>
@@ -403,51 +369,31 @@ export default function ProfilePage() {
                       onSaved={() => setIsEditing(false)}
                     />
                   ) : (
-                    <>
-                      <div className="flex flex-row items-center justify-between gap-4 px-4 py-3 border-b border-border">
-                        <span className="text-sm text-muted-foreground shrink-0">
-                          Username
-                        </span>
-                        <span className="text-sm font-medium text-right break-all min-w-0">
-                          {username || "—"}
-                        </span>
-                      </div>
-                      <div className="flex flex-row items-center justify-between gap-4 px-4 py-3">
-                        <span className="text-sm text-muted-foreground shrink-0">
-                          School
-                        </span>
-                        <span className="text-sm font-medium text-right">
-                          {school || "—"}
-                        </span>
-                      </div>
-                    </>
+                    <div className="flex items-center justify-between gap-4 px-4 py-3">
+                      <span className="text-muted-foreground">School</span>
+                      <span className="text-right font-medium">{school || "—"}</span>
+                    </div>
                   )}
                 </>
               )}
             </div>
           </div>
 
-          {/* ── Quick Links ── */}
-          <div className="flex flex-col gap-2">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide font-medium">
-              Quick Links
-            </p>
-            <div className="w-full flex flex-col bg-card border border-border rounded-md text-sm">
-              <Link
-                href="/swap"
-                className="flex flex-row items-center justify-between px-4 py-3 border-b border-border hover:bg-muted transition-colors"
-              >
-                <span>My Swaps</span>
-                <ArrowRight className="size-4 text-primary-500" />
-              </Link>
-              <a
-                href="/api/auth/microsoft/logout"
-                className="flex flex-row items-center justify-between px-4 py-3 hover:bg-muted transition-colors"
-              >
-                <span>Sign Out and Go to Home</span>
-                <ArrowRight className="size-4 text-primary-500" />
-              </a>
-            </div>
+          <div className="w-full flex flex-col bg-card border border-border rounded-xl text-sm">
+            <Link
+              href="/swap"
+              className="flex flex-row items-center justify-between px-4 py-3 border-b border-border hover:bg-muted transition-colors"
+            >
+              <span>My Swaps</span>
+              <ArrowRight className="size-4 text-link" />
+            </Link>
+            <a
+              href="/api/auth/microsoft/logout"
+              className="flex flex-row items-center justify-between px-4 py-3 hover:bg-muted transition-colors"
+            >
+              <span>Log out</span>
+              <ArrowRight className="size-4 text-link" />
+            </a>
           </div>
         </div>
       </div>

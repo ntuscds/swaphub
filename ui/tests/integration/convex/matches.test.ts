@@ -1,15 +1,15 @@
 import { expect, test } from "vitest";
 import { api, internal } from "../../../convex/_generated/api";
-import { asUser, course, createBackend, student } from "./fixtures";
+import { asUser, course, createBackend, otherSemester, student } from "./fixtures";
 
 test.each(["CC0006", "SC1003"])("%s returns the exact eligible direct and three-way rows", async code => {
   // Alice (CCDS): held 1, wants 2/3. Bob/Eve: held 2, wants 1 (CCDS/NBS).
   // - Carol (CCDS) holds 3, wants 4; Dan/Faye hold 4, want 1 (CCDS/NBS).
-  // - Grace already swapped; Hank is nonreciprocal; Ivy is in semester 2.
+  // - Grace already swapped; Hank is nonreciprocal; Ivy is in another semester.
   // Expect ICC to exclude NBS peers; non-ICC includes them; all decoys excluded.
   const t = createBackend();
   const id = await course(t, code);
-  const semester2 = await course(t, code, "2");
+  const otherCourse = await course(t, code, otherSemester);
   const alice = await student(t, id, "alice", "1", ["2", "3"]);
   const bob = await student(t, id, "bob", "2", ["1"]);
   const eve = await student(t, id, "eve", "2", ["1"], "NBS");
@@ -18,7 +18,7 @@ test.each(["CC0006", "SC1003"])("%s returns the exact eligible direct and three-
   const faye = await student(t, id, "faye", "4", ["1"], "NBS");
   await student(t, id, "grace", "2", ["1"], "CCDS", true);
   await student(t, id, "hank", "2", ["9"]);
-  await student(t, semester2, "ivy", "2", ["1"]);
+  await student(t, otherCourse, "ivy", "2", ["1"]);
   const result = await asUser(t, "alice").query(api.tasks.getCourseRequestAndMatches, { courseCode: code });
   const participant = (id: string, username: string, index: string) => ({ id, username, index, hasAccepted: false });
   const direct = (id: string, username: string) => ({

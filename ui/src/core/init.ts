@@ -24,6 +24,10 @@ export async function init(options: {
   setDebug(options.debug);
   initSDK();
 
+  // The server-rendered shell can be shown before viewport events arrive.
+  miniApp.ready.ifAvailable();
+  viewport.expand.ifAvailable();
+
   // Add Eruda if needed.
   options.eruda &&
     void import('eruda').then(({ default: eruda }) => {
@@ -77,9 +81,8 @@ export async function init(options: {
   }
 
   try {
-    viewport.mount().then(() => {
-      viewport.bindCssVars();
-    });
+    await viewport.mount();
+    viewport.bindCssVars();
   } catch (e) {
     // viewport not available
   }

@@ -7,14 +7,14 @@ export function SignInButton({ callbackUrl }: { callbackUrl: string }) {
     <Button
       type="button"
       size="lg"
-      className="w-full sm:w-fit px-4 py-2.5 h-fit flex flex-row gap-2 lg:gap-2.5 items-center bg-background-300 dark:bg-background-800 text-foreground"
+      className="w-full h-13 gap-3 rounded-xl border-input bg-white text-base font-semibold text-background-900 shadow-sm hover:bg-background-100 active:bg-background-200"
       onClick={() => {
         window.location.href = `/api/auth/microsoft/login?callbackUrl=${encodeURIComponent(callbackUrl)}`;
       }}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        className="size-4 lg:size-6"
+        className="size-5"
         viewBox="0 0 23 23"
       >
         <path fill="#f35325" d="M1 1h10v10H1z" />

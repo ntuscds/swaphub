@@ -1,3 +1,4 @@
+import { CurrentAcadYear } from "@/lib/acad";
 import { convexTest } from "convex-test";
 import type { Id } from "../../../convex/_generated/dataModel";
 import schema from "../../../convex/schema";
@@ -11,10 +12,12 @@ export function asUser(t: Backend, username: string) {
   return t.withIdentity({ email: `${username}@e.ntu.edu.sg` });
 }
 
-export async function course(t: Backend, code = "SC1003", semester = "1", count = 18) {
+export const otherSemester = CurrentAcadYear.semester === "1" ? "2" : "1";
+
+export async function course(t: Backend, code = "SC1003", semester = CurrentAcadYear.semester, count = 18) {
   return t.run(async (ctx) => {
     const id = await ctx.db.insert("courses", {
-      code, name: `Fixture ${code}`, au: 3, ay: "26/27", semester,
+      code, name: `Fixture ${code}`, au: 3, ay: CurrentAcadYear.ay, semester,
       searchText: code, isAvailableUE: false, isAvailableBD: false,
       isAvailableGEPE: false, isSelfPaced: false,
     });

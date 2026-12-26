@@ -39,18 +39,23 @@ export function getDefaultUsername(username: string) {
 }
 
 export function getProfileInitials(username: string) {
-  let profileInitials = username;
-  profileInitials = profileInitials?.replace(/[^a-zA-Z0-9] /g, "");
-  if (profileInitials.length === 0) {
-    return null;
-  }
-  const parts = profileInitials.split(" ");
-  return parts
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
+  const parts = username.match(/[a-z0-9]+/gi);
+  if (!parts) return null;
+  return parts.slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 }
 
-export function getProfileImageUrl(username: string, fontSize: number = 45) {
-  return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(username)}&size=128&backgroundColor=4f46e5%2C7c3aed%2C2563eb%2C0891b2%2C0d9488&backgroundType=gradientLinear&backgroundRotation=45&textColor=ffffff&fontSize=${fontSize}`;
+// Keep the same avatar across themes, even when remote images are unavailable.
+const avatarColors = ["#4545d8", "#056b5d", "#6241b3", "#235499", "#9b385d"];
+
+export function getProfileImageUrl(username: string) {
+  let color = 0;
+  for (const char of username) {
+    color = (color * 31 + char.charCodeAt(0)) % avatarColors.length;
+  }
+  const initials = getProfileInitials(username) ?? "?";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="${avatarColors[color]}"/>
+    <text x="32" y="41" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="600" font-size="25" fill="white">${initials}</text>
+  </svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }

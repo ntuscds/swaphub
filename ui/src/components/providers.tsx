@@ -10,33 +10,7 @@ import { ConvexProviderWithAuth, ConvexReactClient } from "convex/react";
 import { ThemeProvider } from "./theme-provider";
 import z from "zod";
 import { env } from "@/lib/env";
-import Script from "next/script";
-import posthog from "posthog-js";
-import { usePathname } from "next/navigation";
-
-type TelegramSafeAreaInset = {
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-type TelegramWebApp = {
-  ready?: () => void;
-  expand?: () => void;
-  contentSafeAreaInset?: TelegramSafeAreaInset;
-  safeAreaInset?: TelegramSafeAreaInset;
-  onEvent?: (event: string, handler: () => void) => void;
-  offEvent?: (event: string, handler: () => void) => void;
-};
-
-declare global {
-  interface Window {
-    Telegram?: {
-      WebApp?: TelegramWebApp;
-    };
-  }
-}
+import { loadAnalytics } from "@/lib/analytics";
 
 const convex = new ConvexReactClient(env.NEXT_PUBLIC_CONVEX_URL);
 const AuthIdentityContext = createContext<string | undefined>(undefined);
@@ -48,6 +22,7 @@ const ConvexTokenResponseSchema = z.object({
 function useAuthFromProviderMicrosoft() {
   const authIdentity = useContext(AuthIdentityContext);
   const refreshTokenQuery = useQuery({
+    enabled: Boolean(authIdentity),
     queryKey: ["refreshToken", authIdentity ?? "anonymous"],
     queryFn: async () => {
       const res = await fetch("/api/convex/token", {
@@ -93,13 +68,12 @@ export function Providers({
     name: string;
   };
 }) {
-  const pathname = usePathname();
   const [queryClient] = useState(
     () =>
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 10 * 60 * 1000, // 1 minute
+            staleTime: 10 * 60 * 1000,
             refetchOnWindowFocus: false,
           },
         },
@@ -107,56 +81,32 @@ export function Providers({
   );
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
     if (env.NEXT_PUBLIC_E2E_MODE) return;
-    // Route PostHog through the Next.js rewrite proxy configured in
-    // next.config.ts (see `/relay-AQvm/*`) so requests aren't blocked by
-    // ad/tracker blockers.
-    posthog.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
-      api_host: "/relay-AQvm",
-      ui_host: env.NEXT_PUBLIC_POSTHOG_HOST,
-      defaults: "2026-01-30",
-    });
-  }, [user]);
-
-  useEffect(() => {
-    if (!user) return;
-    posthog.identify(user.id, {
-      email: user.email,
-      name: user.name,
-    });
+    let cancelled = false;
+    const start = () => {
+      void loadAnalytics().then((client) => {
+        if (!cancelled && user) {
+          client?.identify(user.id, { email: user.email, name: user.name });
+        }
+      });
+    };
+    const timer = window.setTimeout(start, 1500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [user]);
 
   return (
-    <>
-      {pathname === "/onboard" && !env.NEXT_PUBLIC_E2E_MODE && (
-        <Script
-          src="https://telegram.org/js/telegram-web-app.js"
-          strategy="lazyOnload"
-          onLoad={() => {
-            const webApp = window.Telegram?.WebApp;
-            if (!webApp) {
-              return;
-            }
-
-            try {
-              webApp.ready?.();
-              webApp.expand?.();
-            } catch (error) {}
-          }}
-        />
-      )}
-      <QueryClientProvider client={queryClient}>
-        <AuthIdentityContext.Provider value={authIdentity}>
-          <ConvexProviderWithAuth
-            client={convex}
-            useAuth={useAuthFromProviderMicrosoft}
-          >
-            {/* <SelfProvider>{children}</SelfProvider> */}
-            <ThemeProvider>{children}</ThemeProvider>
-          </ConvexProviderWithAuth>
-        </AuthIdentityContext.Provider>
-      </QueryClientProvider>
-    </>
+    <QueryClientProvider client={queryClient}>
+      <AuthIdentityContext.Provider value={authIdentity}>
+        <ConvexProviderWithAuth
+          client={convex}
+          useAuth={useAuthFromProviderMicrosoft}
+        >
+          <ThemeProvider>{children}</ThemeProvider>
+        </ConvexProviderWithAuth>
+      </AuthIdentityContext.Provider>
+    </QueryClientProvider>
   );
 }

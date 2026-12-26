@@ -100,7 +100,7 @@ export function ProfileMenu({
   mockUser?: string;
 }) {
   if (!user) {
-    return <Button variant="outline">Get Started</Button>;
+    return <Link href="/onboard" className="text-sm font-medium">Get Started</Link>;
   }
 
   return (

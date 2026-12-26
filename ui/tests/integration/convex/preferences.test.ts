@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { api, internal } from "../../../convex/_generated/api";
-import { asUser, course, createBackend, snapshot, student } from "./fixtures";
+import { asUser, course, createBackend, otherSemester, snapshot, student } from "./fixtures";
 
 test("16 distinct wanted indexes save; a seventeenth is rejected without changing preferences", async () => {
   // SC1003 has indexes 1–18; Alice holds 1 and initially wants 2.
@@ -93,4 +93,17 @@ test.each([
   await expect(actor.mutation(api.tasks.setRequest, { courseId: id, haveIndex: "1", wantIndexes: ["3"] })).rejects.toThrow(error);
   await expect(actor.mutation(internal.tasks.requestSwap, { targetSwapperId: bob })).rejects.toThrow(error);
   expect(await snapshot(t)).toEqual(before);
+});
+
+test("My Swaps only shows the signed-in student's current semester requests", async () => {
+  const t = createBackend();
+  const current = await course(t, "SC1003");
+  const previous = await course(t, "SC1003", otherSemester);
+  const unrelated = await course(t, "SC1004");
+  await student(t, previous, "alice", "1", ["2"]);
+  await student(t, current, "alice", "2", ["3"]);
+  await student(t, unrelated, "bob", "1", ["2"]);
+
+  const swaps = await asUser(t, "alice").query(api.tasks.getAllRequests, {});
+  expect(swaps.map(swap => swap.course.id)).toEqual([current]);
 });

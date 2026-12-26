@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAction, useConvexAuth, useQuery } from "convex/react";
 import { ChevronsUpDown } from "lucide-react";
-import posthog from "posthog-js";
+import { capture } from "@/lib/analytics";
 import { api } from "../../convex/_generated/api";
 import { CurrentAcadYear } from "@/lib/acad";
 import { Button } from "@/components/ui/button";
@@ -71,7 +71,7 @@ export function SwapRequestToggle({ courseCode }: { courseCode: string }) {
 
   const captureMarkedCompleted = useCallback(
     (source: "direct" | "confirm", activeRequestsAtClick: number) => {
-      posthog.capture("swap_marked_completed", {
+      capture("swap_marked_completed", {
         course_code: courseCode,
         acad_year: CurrentAcadYear,
         source,
@@ -124,14 +124,13 @@ export function SwapRequestToggle({ courseCode }: { courseCode: string }) {
             >
               <span
                 className={cn({
-                  "text-green-700 dark:text-green-500": isEnabled,
-                  "text-red-700 dark:text-red-500": !isEnabled,
-                  // isEnabled ? "text-green-400" : "text-red-400"
+                  "text-success": isEnabled,
+                  "text-muted-foreground": !isEnabled,
                 })}
               >
                 {isEnabled ? "Enabled" : "Disabled"}
               </span>
-              <ChevronsUpDown className="size-3.5 text-background-600 dark:text-background-400" />
+              <ChevronsUpDown className="size-3.5 text-muted-foreground" />
             </Button>
           }
         />
@@ -166,7 +165,7 @@ export function SwapRequestToggle({ courseCode }: { courseCode: string }) {
               {activeRequestsCount > 0
                 ? `This will decline ${activeRequestsCount} active request${
                     activeRequestsCount > 1 ? "s" : ""
-                  } that you are part of.`
+                  }.`
                 : "You do not have active requests for this course."}
             </SheetDescription>
           </SheetHeader>
@@ -179,7 +178,7 @@ export function SwapRequestToggle({ courseCode }: { courseCode: string }) {
             {isSuccess && (
               <Alert variant="success">
                 <AlertTitle>
-                  Success! Swap request preference updated.
+                  Preference saved.
                 </AlertTitle>
               </Alert>
             )}

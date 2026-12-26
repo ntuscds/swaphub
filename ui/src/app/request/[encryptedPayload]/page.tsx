@@ -6,7 +6,6 @@ import { Suspense } from "react";
 import z from "zod";
 import { api } from "../../../../convex/_generated/api";
 import { Skeleton } from "@/components/ui/skeleton";
-import Script from "next/script";
 import { convexServerOptions } from "@/lib/convex-server";
 
 export const SwapRequestPayloadSchema = z.object({
@@ -58,7 +57,7 @@ export default async function Page({
   return (
     <HydrationSafeScrollArea>
       <div className="flex flex-col items-center">
-        <div className="flex flex-col gap-2 w-full max-w-4xl">
+        <div className="flex flex-col gap-2 w-full">
           <Suspense fallback={<Skeleton className="w-full h-screen-safe" />}>
             <Request encryptedPayload={encryptedPayload} />
           </Suspense>

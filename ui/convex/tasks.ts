@@ -1,4 +1,5 @@
 import { CurrentAcadYear } from "@/lib/acad";
+import { swapTerms, type Exchange } from "@/lib/swap-terms";
 import { schools } from "@/lib/types";
 import { internalMutation, mutation, query } from "./_generated/server";
 import { ConvexError, v } from "convex/values";
@@ -116,145 +117,102 @@ export const getAllRequests = query({
     const { user } = await getAuth(ctx);
     const resolvedAcadYear = resolveAcadYear(CurrentAcadYear);
 
-    let [allMySwappers, allCourses] = await Promise.all([
-      ctx.db
-        .query("swapper")
-        .withIndex("by_userId", (q) => q.eq("userId", user._id))
-        .collect(),
-      ctx.db
-        .query("courses")
-        .withIndex("by_ay_semester", (q) =>
-          q
-            .eq("ay", resolvedAcadYear.ay)
-            .eq("semester", resolvedAcadYear.semester)
-        )
-        .collect(),
-    ]);
+    const requests = await ctx.db
+      .query("swapper")
+      .withIndex("by_userId", (q) => q.eq("userId", user._id))
+      .collect();
 
-    // Remove any swapper requests that doesnt match any course in the current acad year and semester
-    allMySwappers = allMySwappers.filter((swapper) => {
-      return allCourses.some((course) => course._id === swapper.courseId);
+    // Read only courses this user has requested, preserving request order.
+    const courses = await Promise.all(requests.map((r) => ctx.db.get(r.courseId)));
+    const current = requests.flatMap((request, index) => {
+      const course = courses[index];
+      return course && course.ay === resolvedAcadYear.ay &&
+        course.semester === resolvedAcadYear.semester
+        ? [{ request, course }]
+        : [];
     });
 
     return Promise.all(
-      allMySwappers.map(async (request) => {
-        const course = await ctx.db.get(request.courseId);
-        if (!course) {
-          throw new ConvexError("Course not found for swapper record");
-        }
+      current.map(async ({ request, course }) => {
+        const summary = {
+          course: { id: course._id, code: course.code, name: course.name },
+          haveIndex: request.index,
+        };
         if (request.hasSwapped) {
-          return {
-            course: {
-              id: request.courseId,
-              code: course.code,
-              name: course.name,
-            },
-            // hasSwapped: request.hasSwapped,
-            type: "swapped" as const,
-            // matchCount: 0,
-            // pendingRequestCount: 0,
-          };
+          return { ...summary, type: "swapped" as const, pending: [], wantIndexes: [] };
         }
 
-        const [myWants, allSwappersInCourse, allMySwapRequests] =
-          await Promise.all([
-            ctx.db
-              .query("swapper_wants")
-              .withIndex("by_swapperId", (q) => q.eq("swapperId", request._id))
-              .collect(),
-            ctx.db
-              .query("swapper")
-              .withIndex("by_courseId", (q) =>
-                q.eq("courseId", request.courseId)
+        const [myWants, swappers, active] = await Promise.all([
+          ctx.db.query("swapper_wants")
+            .withIndex("by_swapperId", q => q.eq("swapperId", request._id))
+            .collect(),
+          ctx.db.query("swapper")
+            .withIndex("by_courseId", q => q.eq("courseId", course._id))
+            .collect(),
+          ctx.db.query("swap_requests")
+            .withIndex("by_courseId", q => q.eq("courseId", course._id))
+            .filter(q => q.and(
+              q.eq(q.field("isCompleted"), false),
+              q.or(
+                q.eq(q.field("targetSwapper"), request._id),
+                q.eq(q.field("initiator"), request._id),
+                q.eq(q.field("middlemanSwapper"), request._id)
               )
-              .collect(),
-            ctx.db
-              .query("swap_requests")
-              .withIndex("by_courseId", (q) =>
-                q.eq("courseId", request.courseId)
-              )
-              .filter((q) => {
-                return q.and(
-                  q.or(
-                    q.eq(q.field("targetSwapper"), request._id),
-                    q.eq(q.field("initiator"), request._id),
-                    q.eq(q.field("middlemanSwapper"), request._id)
-                  ),
-                  q.eq(q.field("isCompleted"), false)
-                );
-              })
-              .collect(),
-          ]);
+            ))
+            .order("desc")
+            .collect(),
+        ]);
+        const wantIndexes = myWants.map(w => w.wantIndex);
+        const available = new Map(swappers.filter(s => !s.hasSwapped).map(s => [s._id, s]));
+        const participants = new Map<Id<"swapper">, Exchange["target"]>();
+        const ids = new Set(active.flatMap(r => [r.initiator, r.targetSwapper, r.middlemanSwapper]));
+        await Promise.all([...ids].map(async id => {
+          if (!id) return;
+          const peer = available.get(id);
+          if (!peer) return;
+          const profile = await ctx.db.get(peer.userId);
+          if (profile) participants.set(id, {
+            index: peer.index, username: profile.username, hasAccepted: false,
+          });
+        }));
 
-        // Collate swappers.
-        const swapperMap = new Map<
-          string,
-          (typeof allSwappersInCourse)[number]
-        >(allSwappersInCourse.map((s) => [s._id, s]));
-
-        // Deduce which requests are pending.
-        let pendingRequests: typeof allMySwapRequests = [];
-        for (const request of allMySwapRequests) {
-          const initiator = swapperMap.get(request.initiator);
-          const target = swapperMap.get(request.targetSwapper);
-          if (!initiator || !target) continue;
-
-          if (request.middlemanSwapper) {
-            const middleman = swapperMap.get(request.middlemanSwapper);
-            if (!middleman) continue;
-          }
-
-          if (initiator.hasSwapped || target.hasSwapped) continue;
-
-          // This request is pending.
-          pendingRequests.push(request);
-        }
-
-        if (pendingRequests.length > 0) {
-          return {
-            course: {
-              id: request.courseId,
-              code: course.code,
-              name: course.name,
-            },
-            type: "pending" as const,
-            pendingRequestsCount: pendingRequests.length,
+        const pending = active.flatMap(r => {
+          const initiator = participants.get(r.initiator);
+          const target = participants.get(r.targetSwapper);
+          const middleman = r.middlemanSwapper && participants.get(r.middlemanSwapper);
+          if (!initiator || !target || (r.middlemanSwapper && !middleman)) return [];
+          const exchange: Exchange = {
+            iam: request._id === r.initiator ? "initiator" :
+              request._id === r.targetSwapper ? "target" : "middleman",
+            initiator: { ...initiator, hasAccepted: r.acceptedByInitiator },
+            target: { ...target, hasAccepted: r.acceptedByTargetSwapper },
+            middleman: middleman && { ...middleman, hasAccepted: r.acceptedByMiddlemanSwapper },
           };
+          return [{
+            ...exchange, requestId: r._id, createdAt: r._creationTime,
+            isCompleted: false, code: course.code,
+            mismatch: !wantIndexes.includes(swapTerms(exchange).from.index),
+          }];
+        });
+        if (pending.length) {
+          return { ...summary, type: "pending" as const, pending, wantIndexes };
         }
 
-        // Deduce number of matches. A valid match is where:
-        // The other swapper has the index I want and I have the index they want.
-        let matchCount = 0;
-        const myWantsAsSet = new Set(myWants.map((w) => w.wantIndex));
-        const potentialMatches = [];
-        const isICC = ICC_COURSES.has(course.code);
-        for (const otherSwapper of allSwappersInCourse) {
-          if (otherSwapper.hasSwapped) continue;
-          if (otherSwapper.userId === user._id) continue;
-          // ICC courses can only swap within same school
-          if (isICC) {
-            const otherUser = await ctx.db.get(otherSwapper.userId);
-            if (!otherUser || otherUser.school !== user.school) continue;
-          }
-          if (myWantsAsSet.has(otherSwapper.index)) {
-            // The other swapper has the index I want and I have the index they want.
-            // If not, we mark it as a potential match.
-            if (otherSwapper.index !== request.index) {
-              potentialMatches.push(otherSwapper._id);
-              continue;
-            }
-            matchCount += 1;
-          }
-        }
-
+        // Count only reciprocal direct matches. A cycle requires a separate search.
+        const candidates = [...available.values()].filter(
+          peer => peer.userId !== user._id && wantIndexes.includes(peer.index)
+        );
+        const matches = await Promise.all(candidates.map(async peer => {
+          if (ICC_COURSES.has(course.code) &&
+            (await ctx.db.get(peer.userId))?.school !== user.school) return false;
+          return !!(await ctx.db.query("swapper_wants")
+            .withIndex("by_swapperId", q => q.eq("swapperId", peer._id))
+            .filter(q => q.eq(q.field("wantIndex"), request.index))
+            .first());
+        }));
         return {
-          course: {
-            id: request.courseId,
-            code: course.code,
-            name: course.name,
-          },
-          type: "matches" as const,
-          matchCount,
+          ...summary, type: "matches" as const, pending, wantIndexes,
+          directMatchCount: matches.filter(Boolean).length,
         };
       })
     );

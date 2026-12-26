@@ -1,8 +1,7 @@
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Timetable } from "@/components/timetable";
 import { getAuth } from "@/lib/microsoft-auth";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { SignInButton } from "@/components/sign-in-button";
-import { cn } from "@/lib/utils";
 import {
   OnboardingForm,
   SetProfileForm,
@@ -10,98 +9,31 @@ import {
 } from "@/components/onboard-form";
 import { redirect } from "next/navigation";
 import { ALLOWED_DOMAINS, getDefaultUsername } from "@/lib/user";
-import Image from "next/image";
 import Link from "next/link";
 
-export function PaginationSteps({
-  selectedIndex,
-  steps,
-}: {
-  selectedIndex: number;
-  steps: number;
-}) {
-  return (
-    <div className="flex flex-row gap-4 items-center w-1/3">
-      {Array.from({ length: steps })
-        .fill(0)
-        .map((_, index) => (
-          <div
-            key={index}
-            className={cn(
-              "flex-1 h-1 bg-background-200 dark:bg-background-800 rounded-full",
-              {
-                "bg-primary-500 dark:bg-primary-800": selectedIndex === index,
-              }
-            )}
-          />
-        ))}
-    </div>
-  );
-}
-
 function SignInToMicrosoft({ errorMessages }: { errorMessages: string[] }) {
-  const callbackUrl = "/onboard";
   return (
-    <div className="flex flex-col items-center lg:h-full">
-      <div className="flex not-landscape:flex-col landscape:flex-col md:landscape:flex-row gap-4 lg:gap-12 max-w-ui w-full h-full lg:items-center">
-        <div className="flex flex-col gap-8 py-12 w-full px-6">
-          <div className="flex flex-col gap-2">
-            <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold">
-              Hey! 👋
-            </h1>
-            <p className="text-sm lg:text-base xl:text-lg text-muted-foreground">
-              Let's get you onboarded!
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col">
-              <h2 className="text-base lg:text-lg font-semibold max-w-md">
-                Firstly, sign in with your @e.ntu.edu.sg account.
-              </h2>
-            </div>
-
-            {errorMessages.length > 0 && (
-              <div className="flex flex-col gap-2">
-                {errorMessages.map((error, index) => (
-                  <Alert variant="destructive" key={index}>
-                    <AlertTitle>{error}</AlertTitle>
-                  </Alert>
-                ))}
-              </div>
-            )}
-
-            <SignInButton callbackUrl={callbackUrl} />
-
-            <Link
-              href="/tos"
-              className="text-sm text-primary-700 dark:text-primary-400 hover:text-primary-400 hover:underline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              By Signing Up, You Agree to Our Terms of Service
-            </Link>
-          </div>
-
-          {/* <div className="flex flex-row items-center justify-center pt-10">
-            <PaginationSteps selectedIndex={0} steps={3} />
-          </div> */}
-        </div>
-        <div className="px-6 lg:px-0 w-full lg:h-full">
-          <div className="relative w-full h-96 lg:h-full">
-            <Image
-              src="/signup-light.png"
-              alt="Onboard"
-              className="block dark:hidden object-contain"
-              fill
-            />
-            <Image
-              src="/signup-dark.png"
-              alt="Onboard"
-              className="hidden dark:block object-contain"
-              fill
-            />
-          </div>
+    <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-8 lg:flex-row-reverse lg:justify-between">
+      <div className="flex w-full max-w-[min(80vw,38svh)] justify-center lg:max-w-md lg:[&>svg]:max-w-full">
+        <Timetable />
+      </div>
+      <div className="flex w-full max-w-md flex-col gap-6">
+        <h1 className="text-balance text-center text-4xl font-bold tracking-tight lg:text-left lg:text-6xl lg:leading-[1.06]">
+          Swap your NTU <span className="text-link">class index.</span>
+        </h1>
+        {errorMessages.map((error, index) => (
+          <Alert variant="destructive" key={index}>
+            <AlertTitle>{error}</AlertTitle>
+          </Alert>
+        ))}
+        <div>
+          <SignInButton callbackUrl="/onboard" />
+          <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
+            By signing in, you agree to our{" "}
+            <Link href="/tos" className="text-foreground underline underline-offset-4" target="_blank" rel="noopener noreferrer">
+              Terms of Service
+            </Link>.
+          </p>
         </div>
       </div>
     </div>
@@ -110,82 +42,18 @@ function SignInToMicrosoft({ errorMessages }: { errorMessages: string[] }) {
 
 function VerifyTelegram() {
   return (
-    <div className="flex flex-col items-center lg:h-full">
-      <div className="flex not-landscape:flex-col landscape:flex-col md:landscape:flex-row gap-4 lg:gap-12 max-w-ui w-full h-full lg:items-center">
-        <div className="flex flex-col gap-8 py-12 w-full px-6">
-          <div className="flex flex-col gap-2">
-            <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold">
-              Next, let's link
-              <br />
-              your Telegram account.
-            </h1>
-          </div>
-
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-4">
-              <VerifyTelegramForm />
-            </div>
-          </div>
-
-          {/* <div className="flex flex-row items-center justify-center pt-10">
-            <PaginationSteps selectedIndex={1} steps={3} />
-          </div> */}
-        </div>
-        <div className="px-6 lg:px-0 w-full lg:h-full">
-          <div className="relative w-full h-96 lg:h-full">
-            <Image
-              src="/link-telegram-light.png"
-              alt="Link Telegram"
-              className="block dark:hidden object-contain"
-              fill
-            />
-            <Image
-              src="/link-telegram-dark.png"
-              alt="Link Telegram"
-              className="hidden dark:block object-contain"
-              fill
-            />
-          </div>
-        </div>
-      </div>
+    <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+      <h1 className="text-3xl font-bold tracking-tight">Get requests on Telegram</h1>
+      <VerifyTelegramForm />
     </div>
   );
 }
 
 function SetProfile({ defaultUsername }: { defaultUsername?: string }) {
   return (
-    <div className="flex flex-col items-center lg:h-full">
-      <div className="flex not-landscape:flex-col landscape:flex-col md:landscape:flex-row gap-4 lg:gap-12 max-w-ui w-full h-full lg:items-center">
-        <div className="flex flex-col gap-8 py-12 w-full px-6">
-          <div className="flex flex-col gap-2">
-            <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold">
-              Lastly, tell us about yourself.
-            </h1>
-          </div>
-
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-4">
-              <SetProfileForm defaultUsername={defaultUsername} />
-            </div>
-          </div>
-        </div>
-        <div className="px-6 lg:px-0 w-full lg:h-full">
-          <div className="relative w-full h-96 lg:h-full">
-            <Image
-              src="/set-profile-light.png"
-              alt="Set profile"
-              className="block dark:hidden object-contain"
-              fill
-            />
-            <Image
-              src="/set-profile-dark.png"
-              alt="Set profile"
-              className="hidden dark:block object-contain"
-              fill
-            />
-          </div>
-        </div>
-      </div>
+    <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+      <h1 className="text-3xl font-bold tracking-tight">Set up your profile</h1>
+      <SetProfileForm defaultUsername={defaultUsername} />
     </div>
   );
 }
@@ -223,10 +91,10 @@ export default async function Page({
 
   if (!auth) {
     return (
-      <main>
-        <ScrollArea className="bg-background text-foreground h-screen-safe">
+      <main className="h-screen-safe overflow-y-auto">
+        <div className="flex min-h-full items-center px-6 py-8 pb-[calc(2rem+var(--safe-bottom))]">
           <SignInToMicrosoft errorMessages={errorMessages} />
-        </ScrollArea>
+        </div>
       </main>
     );
   }
@@ -241,8 +109,8 @@ export default async function Page({
   }
 
   return (
-    <main>
-      <ScrollArea className="bg-background text-foreground h-screen-safe">
+    <main className="h-screen-safe overflow-y-auto">
+      <div className="flex min-h-full items-center px-6 py-8 pb-[calc(2rem+var(--safe-bottom))]">
         <OnboardingForm
           verifyTelegramNode={<VerifyTelegram />}
           selectSchoolNode={
@@ -256,7 +124,7 @@ export default async function Page({
           }
           defaultAccountSetup={accountSetup}
         />
-      </ScrollArea>
+      </div>
     </main>
   );
 }

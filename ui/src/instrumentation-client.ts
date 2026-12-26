@@ -3,7 +3,6 @@
 
 import { retrieveLaunchParams } from "@tma.js/sdk-react";
 import { init } from "./core/init";
-// import { mockEnv } from "./mockEnv";
 
 try {
   const launchParams = retrieveLaunchParams();
@@ -16,7 +15,9 @@ try {
     debug,
     eruda: debug && ["ios", "android"].includes(platform),
     mockForMacOS: platform === "macos",
+  }).catch((error) => {
+    if (debug) console.warn("Telegram initialization failed", error);
   });
-} catch (e) {
-  console.log(e);
+} catch {
+  // Ordinary web visits have no Telegram launch parameters.
 }

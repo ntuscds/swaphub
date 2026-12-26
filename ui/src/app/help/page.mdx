@@ -10,12 +10,12 @@ import { env } from "@/lib/env";
 <nav className="mb-8 p-4 rounded-lg border border-border bg-muted dark:bg-muted/80">
   <span className="block text-sm font-semibold mb-2 text-foreground uppercase tracking-wide">On this page</span>
   <div className="flex flex-col gap-1">
-    <a href="#onboarding" className="text-sm text-primary-700 dark:text-primary-400 hover:text-primary-400 hover:underline">1. Onboarding</a>
-    <a href="#making-a-swap" className="text-sm text-primary-700 dark:text-primary-400 hover:text-primary-400 hover:underline">2. Making a Swap Request</a>
-    <a href="#requesting-accepting-declining" className="text-sm text-primary-700 dark:text-primary-400 hover:text-primary-400 hover:underline">3. Requesting / Accepting / Declining a Swap</a>
-    <a href="#faq" className="text-sm text-primary-700 dark:text-primary-400 hover:text-primary-400 hover:underline">4. FAQ & Troubleshooting</a>
-    <a href="#tips" className="text-sm text-primary-700 dark:text-primary-400 hover:text-primary-400 hover:underline">5. Tips</a>
-    <a href="#contact" className="text-sm text-primary-700 dark:text-primary-400 hover:text-primary-400 hover:underline">6. Contact & Support</a>
+    <a href="#onboarding" className="text-sm text-link hover:underline">1. Onboarding</a>
+    <a href="#making-a-swap" className="text-sm text-link hover:underline">2. Making a Swap Request</a>
+    <a href="#requesting-accepting-declining" className="text-sm text-link hover:underline">3. Requesting / Accepting / Declining a Swap</a>
+    <a href="#faq" className="text-sm text-link hover:underline">4. FAQ & Troubleshooting</a>
+    <a href="#tips" className="text-sm text-link hover:underline">5. Tips</a>
+    <a href="#contact" className="text-sm text-link hover:underline">6. Contact & Support</a>
   </div>
 </nav>
 
@@ -23,7 +23,7 @@ import { env } from "@/lib/env";
 
 ## Onboarding
 
-You can either onboard via the <a href="https://t.me/Findex_ntu_bot" className="text-primary-700 dark:text-primary-400 hover:text-primary-400 hover:underline underline">Telegram App</a> or the <a href="https://swaphub.ntuscds.com/" className="text-primary-700 dark:text-primary-400 hover:text-primary-400 hover:underline underline">Website</a>.
+You can either onboard via the <a href="https://t.me/Findex_ntu_bot" className="text-link hover:underline underline">Telegram App</a> or the <a href="https://swaphub.ntuscds.com/" className="text-link hover:underline underline">Website</a>.
 
 <Tabs defaultValue="web" className="mt-4">
   <TabsList className="mb-4">
@@ -32,18 +32,18 @@ You can either onboard via the <a href="https://t.me/Findex_ntu_bot" className="
   </TabsList>
   <TabsContent value="web">
     <ol className="flex flex-col gap-2 list-decimal list-inside">
-      <li>Go to the <a href="https://swaphub.ntuscds.com/" className="text-primary-700 dark:text-primary-400 hover:text-primary-400 hover:underline">Website</a>.</li>
-      <li>Click "Sign in with Microsoft", and sign in to your <code>@e.ntu.edu.sg</code> Microsoft account.</li>
-      <li>Click "Link Telegram Account", it will redirect you to the Telegram App to link your account. Enter <code>/link &lt;code&gt;</code> in the chat.</li>
-      <li>Go back to the website, set your <code>username</code> and <code>school</code>, and click "Submit".</li>
+      <li>Go to the <a href="https://swaphub.ntuscds.com/" className="text-link hover:underline">Website</a>.</li>
+      <li>Sign in with your NTU Microsoft account.</li>
+      <li>Choose "Link Telegram" and send the prefilled command to the bot.</li>
+      <li>Go back to the website, set your <code>username</code> and <code>school</code>, and click "Done".</li>
     </ol>
   </TabsContent>
   <TabsContent value="telegram">
     <ol className="flex flex-col gap-2 list-decimal list-inside">
-      <li>Go to the <a href="https://t.me/Findex_ntu_bot" className="text-primary-700 dark:text-primary-400 hover:text-primary-400 hover:underline">Telegram App</a>, click the "Open" button next to the chat.</li>
-      <li>Click "Sign in with Microsoft", and sign in to your <code>@e.ntu.edu.sg</code> Microsoft account.</li>
-      <li>Click "Link Telegram Account", it will automatically link your Telegram account.</li>
-      <li>Set your <code>username</code> and <code>school</code>, and click "Submit".</li>
+      <li>Go to the <a href="https://t.me/Findex_ntu_bot" className="text-link hover:underline">Telegram App</a>, click the "Open" button next to the chat.</li>
+      <li>Sign in with your NTU Microsoft account.</li>
+      <li>Choose "Link Telegram".</li>
+      <li>Set your <code>username</code> and <code>school</code>, and click "Done".</li>
     </ol>
   </TabsContent>
 </Tabs>
@@ -54,19 +54,11 @@ You can either onboard via the <a href="https://t.me/Findex_ntu_bot" className="
 
 ## Making a Swap Request
 
-Once onboarded, you can start making swap requests.
+1. Select **New Swap** and choose a course.
+2. Choose your **Current index** and **Wanted indexes**.
+3. Select **Request** to find matches.
 
-1. Click `"+ New Swap"`, then click the course you want to swap.
-1. Click "What index do you have?", and select the index you currently have.
-1. Click "Which indexes do you want?", and select the indexes you want.
-1. Click "Request".
-
-<div className="rounded-lg border border-yellow-300 dark:border-yellow-700 p-4 bg-yellow-100 dark:bg-yellow-900/20 pb-0">
-<span className="block text-sm lg:text-base font-semibold mb-2 text-yellow-800 dark:text-yellow-200">Keep your Telegram DMs open.</span>
-<span className="block text-sm lg:text-base text-foreground">
-  Other users will reach out via Telegram when they want to swap with you. If your DMs are closed, you will miss incoming swap requests.
-</span>
-</div>
+Keep your Telegram DMs open so other students can reach you.
 
 <Separator className="my-8" />
 
@@ -74,43 +66,27 @@ Once onboarded, you can start making swap requests.
 
 ## Requesting / Accepting / Declining Someone's Swap Request
 
-For each course, you can view:
-- Requests with an index you want
-- Pending Requests
-
-There are 2 types of requests:
-
-- **Direct swaps** — involves only you and your target swapper. *(A and B swap directly)*
-- **3-way swaps** — involves a middleman. You swap with the middleman, who then swaps with your target. *(A gives to B, B gives to C, C gives to A)*
+A **direct swap** exchanges two indexes. A **three-way swap** passes indexes around a cycle of three students.
 
 ### Requesting a Swap
-1. Click on a request labelled "Request ->".
-1. Click "Request Swap".
 
-The other participants will be notified via `Telegram` of your request.
+Select **Review** to check the exchange, then **Request Swap** to notify the other students on Telegram.
 
-### Accepting / Declining a Swap
+### Accepting or declining a swap
 
-You can accept or decline a swap request via Telegram.
-
-1. In the `Telegram` chat, click the "View" button.
-1. Click the decision you want to make.
+Open the request from your course page or select **View** in Telegram.
 
 <div className="flex flex-col gap-3 mt-4">
   <div className="rounded-lg border border-border p-4">
-    <span className="block text-green-600 dark:text-green-400 text-sm lg:text-base font-medium mb-2">Accept</span>
-    <ul className="flex flex-col gap-1 text-sm lg:text-base text-muted-foreground list-disc list-inside">
-      <li>For direct requests, notifies the target to proceed with the swap.</li>
-      <li>For 3-way swaps, notifies the middleman to proceed with the swap.</li>
-      <li className="pt-1">If everyone has accepted, the swap will be completed. Message the other participants to proceed with the swap in STARS.</li>
-    </ul>
+    <span className="block text-success text-sm lg:text-base font-medium mb-2">Accept</span>
+    <span className="block text-sm lg:text-base text-muted-foreground">Once everyone agrees, coordinate on Telegram and complete the swap in STARS.</span>
   </div>
   <div className="rounded-lg border border-border p-4">
-    <span className="block text-red-600 dark:text-red-400 text-sm lg:text-base font-medium mb-2">Decline This Request</span>
+    <span className="block text-destructive text-sm lg:text-base font-medium mb-2">Decline This Request</span>
     <span className="block text-sm lg:text-base text-muted-foreground">Only declines this specific request. Your other active requests for this course remain unaffected.</span>
   </div>
   <div className="rounded-lg border border-border p-4">
-    <span className="block text-red-600 dark:text-red-400 text-sm lg:text-base font-medium mb-2">Decline and Disable Course Requests</span>
+    <span className="block text-destructive text-sm lg:text-base font-medium mb-2">Decline and Disable Course Requests</span>
     <span className="block text-sm lg:text-base text-muted-foreground">Declines all active requests and disables swap requests for this course entirely.</span>
   </div>
 </div>
@@ -154,7 +130,7 @@ You can accept or decline a swap request via Telegram.
       The <code>/link</code> command is not working in Telegram.
     </AccordionTrigger>
     <AccordionContent className="text-sm text-muted-foreground">
-      Enter the exact code shown on the website in the format <code>/link &lt;code&gt;</code>. Codes expire after a short period — if it fails, return to the website and generate a new one.
+      Send <code>/link &lt;email&gt; &lt;code&gt;</code> exactly as shown in SwapHub. Generate a new code if it has expired.
     </AccordionContent>
   </AccordionItem>
 
@@ -163,7 +139,7 @@ You can accept or decline a swap request via Telegram.
       I cannot sign in with Microsoft.
     </AccordionTrigger>
     <AccordionContent className="text-sm text-muted-foreground">
-      Only <code>@e.ntu.edu.sg</code> accounts are supported. Make sure you are signing in with your NTU student email and not a personal Microsoft account.
+      Use your <code>@e.ntu.edu.sg</code> or <code>@ntu.edu.sg</code> Microsoft account.
     </AccordionContent>
   </AccordionItem>
 </Accordion>
@@ -223,12 +199,12 @@ You can accept or decline a swap request via Telegram.
     For any feedback, queries, or issues, feel free to reach out to us at
   </span>
   <div className="w-full flex flex-col items-start">
-    <Button variant="link" className="px-0 text-primary-700 dark:text-primary-400 hover:text-primary-400 hover:underline">
+    <Button variant="link" className="px-0 text-link hover:underline">
       <a href={env.NEXT_PUBLIC_FEEDBACK_FORM_URL} target="_blank" rel="noopener noreferrer">
         Feedback Form
       </a>
     </Button>
-    <Button variant="link" className="px-0 text-primary-700 dark:text-primary-400 hover:text-primary-400 hover:underline">
+    <Button variant="link" className="px-0 text-link hover:underline">
       <a href="mailto:swaphub.ntu@gmail.com" target="_blank" rel="noopener noreferrer">
         swaphub.ntu@gmail.com
       </a>

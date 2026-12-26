@@ -14,13 +14,13 @@ import {
   AUTH_SESSION_COOKIE,
   fromJwtPayloadToSession,
   getAuth,
-  MicrosoftSessionSchema,
 } from "@/lib/microsoft-auth";
 import { getMockUserEmailFromCookieStore } from "@/lib/mock-user";
 import { cookies } from "next/headers";
 import { env } from "@/lib/env";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetFooter,
   SheetHeader,
@@ -28,7 +28,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Menu } from "lucide-react";
+import { ArrowRightLeft, Menu } from "lucide-react";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -73,10 +73,17 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
 };
+
+function Brand() {
+  return (
+    <Link href="/swap" className="inline-flex items-center gap-2 text-lg font-bold tracking-tight">
+      <ArrowRightLeft aria-hidden className="size-8 rounded-[10px] bg-primary p-1.5 text-primary-foreground" />
+      SwapHub
+    </Link>
+  );
+}
 
 export async function Navbar({ isLoading }: { isLoading: boolean }) {
   const auth = isLoading ? null : await getAuth();
@@ -86,83 +93,76 @@ export async function Navbar({ isLoading }: { isLoading: boolean }) {
     : null;
   return (
     <>
-      <Sheet>
-        <SheetTrigger
-          render={
-            <Button
-              variant="outline"
-              className="lg:hidden size-8 fixed top-4 right-4 z-10 bg-background border-border aspect-square"
-            >
-              <Menu className="size-4" />
-            </Button>
-          }
-        />
+      <div className="navbar-height flex items-center justify-between border-b bg-card px-5 lg:hidden">
+        <Brand />
+        <Sheet>
+          <SheetTrigger
+            render={
+              <Button
+                variant="ghost"
+                aria-label="Open menu"
+                className="size-11 -mr-2"
+              >
+                <Menu className="size-5" />
+              </Button>
+            }
+          />
 
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>
-              <Link href="/swap">
-                <h2 className="font-bold">SWAPHUB</h2>
-              </Link>
-            </SheetTitle>
-          </SheetHeader>
-          <div className="flex flex-col">
-            <Button variant="ghost" className="w-full">
-              <Link href="/swap" className="w-full text-start px-2">
-                My Swaps
-              </Link>
-            </Button>
-
-            <Button variant="ghost" className="w-full">
-              <Link href="/help" className="w-full text-start px-2">
-                Help
-              </Link>
-            </Button>
-            <Button variant="ghost" className="w-full">
+          <SheetContent>
+            <SheetHeader>
+              <SheetTitle>
+                <Brand />
+              </SheetTitle>
+            </SheetHeader>
+            <nav className="flex flex-col px-3 text-sm font-medium">
+              {[
+                ["/swap", "My Swaps"],
+                ["/help", "Help"],
+                ["/about", "About"],
+                ["/tos", "Terms of Service"],
+              ].map(([href, label]) => (
+                <SheetClose
+                  key={href}
+                  nativeButton={false}
+                  render={<Link href={href} />}
+                  className="rounded-lg px-3 py-3 hover:bg-muted"
+                >
+                  {label}
+                </SheetClose>
+              ))}
               <a
                 href={env.NEXT_PUBLIC_FEEDBACK_FORM_URL}
                 target="_blank"
-                className="w-full text-start px-2"
+                rel="noopener noreferrer"
+                className="rounded-lg px-3 py-3 hover:bg-muted"
               >
                 Feedback
               </a>
-            </Button>
-            <Button variant="ghost" className="w-full">
-              <Link href="/about" className="w-full text-start px-2">
-                About
-              </Link>
-            </Button>
-            <Button variant="ghost" className="w-full">
-              <Link href="/tos" className="w-full text-start px-2">
-                TOS
-              </Link>
-            </Button>
-          </div>
-          <SheetFooter>
-            <div className="flex flex-row items-center gap-3">
-              <ThemeSwitcher />
-              <ProfileMenu
-                user={
-                  auth && auth.accountSetup.type === "complete"
-                    ? {
-                        username: auth.accountSetup.username,
-                        email: auth.email,
-                      }
-                    : null
-                }
-                mockUser={mockUser ?? undefined}
-              />
-            </div>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
-      <div className="hidden lg:flex navbar-height bg-background border-b border-border flex-col items-center justify-center">
+            </nav>
+            <SheetFooter>
+              <div className="flex flex-row items-center gap-3">
+                <ThemeSwitcher />
+                <ProfileMenu
+                  user={
+                    auth && auth.accountSetup.type === "complete"
+                      ? {
+                          username: auth.accountSetup.username,
+                          email: auth.email,
+                        }
+                      : null
+                  }
+                  mockUser={mockUser ?? undefined}
+                />
+              </div>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+      </div>
+      <div className="hidden lg:flex navbar-height bg-card border-b border-border flex-col items-center justify-center">
         <div className="w-full max-w-ui px-4 flex flex-row items-center justify-between">
           <div className="flex flex-row items-center gap-6">
-            <Link href="/swap">
-              <h2 className="font-bold">SWAPHUB</h2>
-            </Link>
-            <div className="flex flex-row items-center gap-5">
+            <Brand />
+            <div className="flex items-center gap-5 font-medium text-muted-foreground [&_a:hover]:text-link">
               <Link href="/swap">
                 <p className="text-sm">My Swaps</p>
               </Link>
@@ -239,7 +239,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
     <html lang={locale} className={cn(inter.variable)} suppressHydrationWarning>
       <body className={cn(inter.variable, "pt-(--safe-top)")}>
         <Providers user={user} authIdentity={authIdentity}>
-          <div className="w-full h-full relative z-10 navbar-height">
+          <div className="w-full relative z-10">
             {/* Navbar */}
             <Suspense fallback={<Navbar isLoading={true} />}>
               <Navbar isLoading={false} />

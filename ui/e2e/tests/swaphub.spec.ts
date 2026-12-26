@@ -351,4 +351,38 @@ test.describe.serial("SwapHub full E2E", () => {
     await page.goto("/swap/CC0008");
     await expect(page.locator('img[alt="albert_ccds"]')).not.toHaveCount(0);
   });
+
+  test("inbox prioritizes undecided swaps and shows the viewer's terms", async () => {
+    await signIn(page, accounts[0].email);
+    await sendMatch(page, "CC0005", ["carl_ccds"]);
+    await sendMatch(page, "CC0003", ["carl_ccds", "derrick_ccds"]);
+    await signIn(page, accounts[2].email);
+    await page.goto("/swap");
+    const inbox = page.locator("section").filter({ has: page.getByRole("heading", { name: "Requests" }) });
+    const rows = inbox.getByRole("button");
+    await expect(inbox).toContainText("2 awaiting your decision");
+    await expect(rows.first()).toContainText("CC0003");
+    await rows.first().click();
+    const pass = page.getByRole("dialog");
+    await expect(pass).toContainText("To albert_ccds");
+    await expect(pass).toContainText("From derrick_ccds");
+    await expect(pass.locator("dd")).toHaveText(["2", "To albert_ccds", "3", "From derrick_ccds"]);
+    await pass.getByRole("button", { name: "Accept" }).click();
+    await expect(pass).toContainText("Waiting for derrick_ccds");
+    await pass.getByRole("button", { name: "Close" }).click();
+    await expect(inbox).toContainText("1 awaiting your decision");
+    await expect(rows.first()).toContainText("CC0005");
+    await rows.last().click();
+    await expect(pass).toContainText("Waiting for derrick_ccds");
+    await expect(pass.getByRole("button", { name: "Accept" })).toHaveCount(0);
+    await pass.getByRole("button", { name: "Close" }).click();
+    await rows.first().click();
+    await expect(pass.locator("dd")).toHaveText(["2", "1"]);
+    await pass.getByRole("button", { name: "Decline" }).click();
+    await page.getByText("Decline This Request", { exact: true }).click();
+    await expect(pass).toContainText("Request declined successfully.");
+    await pass.getByRole("button", { name: "Close" }).click();
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText("CC0003");
+  });
 });

@@ -144,10 +144,7 @@ export function SetProfileForm({
 
         {isSuccess && (
           <Alert variant="default">
-            <AlertTitle>Success!</AlertTitle>
-            <AlertDescription>
-              Redirecting to verification page...
-            </AlertDescription>
+            <AlertTitle>Profile saved</AlertTitle>
           </Alert>
         )}
 
@@ -182,9 +179,6 @@ export function VerifyTelegramForm() {
 
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-base lg:text-lg font-semibold max-w-md">
-        Connect your Telegram account to receive swap requests.
-      </h2>
       {error && (
         <Alert variant="destructive">
           <AlertTitle>Error!</AlertTitle>
@@ -194,7 +188,7 @@ export function VerifyTelegramForm() {
       <Button
         type="button"
         size="lg"
-        className="w-fit px-4 py-2.5 h-fit flex flex-row gap-2 lg:gap-2.5 items-center bg-background-200 dark:bg-background-800 text-foreground"
+        className="w-fit px-4 py-2.5 h-fit flex flex-row gap-2 lg:gap-2.5 items-center bg-card text-foreground border-input hover:bg-muted"
         disabled={isPending || isAuthLoading || !isAuthenticated}
         onClick={async () => {
           let rawInitData = undefined;
@@ -265,12 +259,12 @@ export function VerifyTelegramForm() {
         <>
           <Alert>
             <AlertTitle>
-              1. Go to Telegram and search for{" "}
+              1. Open{" "}
               <a
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary-500 no-underline"
+                className="text-link no-underline"
               >
                 @{env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME}
               </a>
@@ -278,11 +272,11 @@ export function VerifyTelegramForm() {
           </Alert>
           <Alert>
             <AlertTitle className="max-w-xl">
-              2. Run the command{" "}
-              <span className="text-primary-500">
+              2. Send{" "}
+              <span className="text-link">
                 /link <code>{data?.email}</code> <code>{data?.code}</code>
               </span>
-              . Will expire in 10 minutes.
+               within 10 minutes.
             </AlertTitle>
           </Alert>
         </>

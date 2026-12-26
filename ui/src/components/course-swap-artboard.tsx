@@ -24,7 +24,7 @@ export function SvgBadge({
         <rect
           width="100%"
           height="100%"
-          className="fill-green-100 dark:fill-green-950"
+          className="fill-success-surface"
           rx="12"
         />
         <text
@@ -32,7 +32,7 @@ export function SvgBadge({
           y="50%"
           dominantBaseline="middle"
           textAnchor="middle"
-          className="fill-green-700 dark:fill-green-300 font-medium"
+          className="fill-success font-medium"
           fontSize="20"
         >
           Accepted
@@ -52,7 +52,7 @@ export function SvgBadge({
         <rect
           width="100%"
           height="100%"
-          className="fill-yellow-100 dark:fill-yellow-950"
+          className="fill-warning-surface"
           rx="12"
         />
         <text
@@ -60,7 +60,7 @@ export function SvgBadge({
           y="50%"
           dominantBaseline="middle"
           textAnchor="middle"
-          className="fill-yellow-700 dark:fill-yellow-300 font-medium"
+          className="fill-warning font-medium"
           fontSize="20"
         >
           Pending
@@ -79,7 +79,7 @@ export function SvgBadge({
       <rect
         width="100%"
         height="100%"
-        className="fill-red-100 dark:fill-red-950"
+        className="fill-destructive-surface"
         rx="12"
       />
       <text
@@ -87,7 +87,7 @@ export function SvgBadge({
         y="50%"
         dominantBaseline="middle"
         textAnchor="middle"
-        className="fill-red-300 dark:fill-red-300 font-medium"
+        className="fill-destructive font-medium"
         fontSize="20"
       >
         Declined
@@ -374,7 +374,7 @@ export function ThreeWayCycleArtboard({
           <text
             x="64"
             y="363"
-            className="fill-primary-500 font-extrabold"
+            className="fill-link font-extrabold"
             fontSize="32"
             dominantBaseline="middle"
             textAnchor="middle"
@@ -385,7 +385,7 @@ export function ThreeWayCycleArtboard({
           <text
             x="64"
             y="363"
-            className="fill-primary-600 dark:fill-primary-400 font-light"
+            className="fill-link font-medium"
             fontSize="24"
             dominantBaseline="middle"
             textAnchor="middle"
@@ -406,7 +406,7 @@ export function ThreeWayCycleArtboard({
           <text
             x="448"
             y="200"
-            className="fill-secondary-500 font-extrabold"
+            className="fill-success font-extrabold"
             fontSize="32"
             dominantBaseline="middle"
             textAnchor="middle"
@@ -417,7 +417,7 @@ export function ThreeWayCycleArtboard({
           <text
             x="448"
             y="200"
-            className="fill-secondary-600 dark:fill-secondary-400 font-light"
+            className="fill-success font-medium"
             fontSize="24"
             dominantBaseline="middle"
             textAnchor="middle"
@@ -450,7 +450,7 @@ export function ThreeWayCycleArtboard({
           <text
             x="448"
             y="512"
-            className="fill-background-600 dark:fill-background-400 font-light"
+            className="fill-muted-foreground font-medium"
             fontSize="24"
             dominantBaseline="middle"
             textAnchor="middle"
@@ -460,7 +460,7 @@ export function ThreeWayCycleArtboard({
         )}
         {target.status && <SvgBadge cx={448} cy={561} type={target.status} />}
         <path
-          className="fill-background-300 dark:fill-background-600"
+          className="fill-background-400 dark:fill-background-500"
           d="M327.222 117.802a1 1 0 0 0-.541-1.307l-8.315-3.444a1 1 0 1 0-.765 1.848l7.391 3.061-3.062 7.391a1 1 0 0 0 1.848.766l3.444-8.315ZM160 186.302l.383.924 166.298-68.883-.383-.924-.382-.924-166.299 68.883.383.924ZM193.178 210.76c-.211.51.031 1.095.541 1.307l8.315 3.444a1.001 1.001 0 0 0 .766-1.848l-7.391-3.061 3.061-7.391a1 1 0 0 0-1.848-.766l-3.444 8.315Zm167.222-68.5-.382-.924-166.299 68.883.383.924.383.924 166.298-68.883-.383-.924ZM340.458 368.807a1 1 0 0 0 .541-1.307l-3.444-8.315a1.001 1.001 0 0 0-1.848.766l3.061 7.391-7.391 3.061a1.001 1.001 0 0 0 .766 1.848l8.315-3.444ZM173.777 299l-.383.924 166.298 68.883.383-.924.383-.924-166.299-68.883-.382.924ZM179.943 339.755a1 1 0 0 0-.542 1.306l3.445 8.315a.999.999 0 1 0 1.847-.765l-3.061-7.391 7.391-3.062a1 1 0 0 0-.765-1.848l-8.315 3.445Zm166.681 69.807.382-.924-166.298-68.883-.383.924-.382.923 166.298 68.883.383-.923Z"
         />
 
@@ -475,7 +475,7 @@ export function ThreeWayCycleArtboard({
           <rect
             width="100%"
             height="100%"
-            className="fill-primary-200 dark:fill-primary-950"
+            className="fill-accent"
             rx="12"
           />
           <text
@@ -502,7 +502,7 @@ export function ThreeWayCycleArtboard({
           <rect
             width="100%"
             height="100%"
-            className="fill-secondary-200 dark:fill-secondary-950"
+            className="fill-success-surface"
             rx="12"
           />
           <text
@@ -529,7 +529,7 @@ export function ThreeWayCycleArtboard({
           <rect
             width="100%"
             height="100%"
-            className="fill-background-300 dark:fill-background-900"
+            className="fill-muted"
             rx="12"
           />
           <text
@@ -638,7 +638,7 @@ export function DirectSwapArtboard({
   };
 }) {
   const DIRECT_SWAP_BASE_VIEWBOX_WIDTH = 512;
-  const DIRECT_SWAP_VIEWBOX_HEIGHT = 256;
+  const DIRECT_SWAP_VIEWBOX_HEIGHT = 272;
   const DIRECT_SWAP_BASE_ASPECT_RATIO =
     DIRECT_SWAP_BASE_VIEWBOX_WIDTH / DIRECT_SWAP_VIEWBOX_HEIGHT;
 
@@ -786,7 +786,7 @@ export function DirectSwapArtboard({
           <text
             x="64"
             y="200"
-            className="fill-primary-500 font-extrabold"
+            className="fill-link font-extrabold"
             fontSize="32"
             dominantBaseline="middle"
             textAnchor="middle"
@@ -797,7 +797,7 @@ export function DirectSwapArtboard({
           <text
             x="64"
             y="200"
-            className="fill-primary-300 dark:fill-primary-600 font-light"
+            className="fill-link font-medium"
             fontSize="24"
             dominantBaseline="middle"
             textAnchor="middle"
@@ -829,7 +829,7 @@ export function DirectSwapArtboard({
           <text
             x="448"
             y="200"
-            className="fill-background-600 dark:fill-background-400 font-light"
+            className="fill-muted-foreground font-medium"
             fontSize="24"
             dominantBaseline="middle"
             textAnchor="middle"
@@ -841,11 +841,11 @@ export function DirectSwapArtboard({
 
         <path
           d="M335.707 93.7071C336.098 93.3166 336.098 92.6834 335.707 92.2929L329.343 85.9289C328.953 85.5384 328.319 85.5384 327.929 85.9289C327.538 86.3195 327.538 86.9526 327.929 87.3431L333.586 93L327.929 98.6569C327.538 99.0474 327.538 99.6805 327.929 100.071C328.319 100.462 328.953 100.462 329.343 100.071L335.707 93.7071ZM155 93V94L335 94V93V92L155 92V93Z"
-          className="fill-background-300 dark:fill-background-600"
+          className="fill-background-400 dark:fill-background-500"
         />
         <path
           d="M176.293 128.293C175.902 128.683 175.902 129.317 176.293 129.707L182.657 136.071C183.047 136.462 183.681 136.462 184.071 136.071C184.462 135.681 184.462 135.047 184.071 134.657L178.414 129L184.071 123.343C184.462 122.953 184.462 122.319 184.071 121.929C183.681 121.538 183.047 121.538 182.657 121.929L176.293 128.293ZM357 129V128L177 128V129V130L357 130V129Z"
-          className="fill-background-300 dark:fill-background-600"
+          className="fill-background-400 dark:fill-background-500"
         />
 
         <svg
@@ -859,7 +859,7 @@ export function DirectSwapArtboard({
           <rect
             width="100%"
             height="100%"
-            className="fill-primary-200 dark:fill-primary-950"
+            className="fill-accent"
             rx="12"
           />
           <text
@@ -887,7 +887,7 @@ export function DirectSwapArtboard({
           <rect
             width="100%"
             height="100%"
-            className="fill-background-300 dark:fill-background-900"
+            className="fill-muted"
             rx="12"
           />
           <text

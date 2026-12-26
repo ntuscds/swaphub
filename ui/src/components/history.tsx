@@ -26,25 +26,9 @@ function formatAge(ageMs: number) {
 }
 
 function StatusBadge({ status }: { status: string }) {
-  if (status === "pending") {
-    return (
-      <Badge variant="default" className="text-yellow-500 bg-yellow-700/30">
-        Pending
-      </Badge>
-    );
-  }
-  if (status === "accepted") {
-    return (
-      <Badge variant="default" className="text-green-500 bg-green-700/30">
-        Accepted
-      </Badge>
-    );
-  }
-  return (
-    <Badge variant="default" className="text-red-500 bg-red-700/30">
-      Cancelled
-    </Badge>
-  );
+  if (status === "pending") return <Badge variant="warning">Pending</Badge>;
+  if (status === "accepted") return <Badge variant="success">Accepted</Badge>;
+  return <Badge variant="declined">Cancelled</Badge>;
 }
 
 export function History({ courseCode }: { courseCode: string }) {
@@ -69,7 +53,7 @@ export function History({ courseCode }: { courseCode: string }) {
       {historyQuery.history.length === 0 ? (
         <div className="w-full flex flex-col items-center justify-center bg-card border border-border rounded-md py-4 text-sm">
           <div className="text-center text-sm lg:text-base xl:text-lg text-muted-foreground">
-            No history yet {"):"}
+            No requests yet
           </div>
         </div>
       ) : (
