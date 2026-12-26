@@ -96,6 +96,24 @@ export function SvgBadge({
   );
 }
 
+// SVG text cannot wrap, so full names would run past the edge of the diagram.
+function ParticipantName({ cx, cy, className, children }: {
+  cx: number;
+  cy: number;
+  className: string;
+  children: string;
+}) {
+  return (
+    <foreignObject x={cx - 88} y={cy - 27} width="176" height="54">
+      <div className="flex h-full items-center justify-center">
+        <span className={cn("line-clamp-2 text-center text-[22px] leading-[26px] font-medium wrap-anywhere", className)}>
+          {children}
+        </span>
+      </div>
+    </foreignObject>
+  );
+}
+
 export function ThreeWayCycleArtboard({
   className,
   initiator,
@@ -121,7 +139,8 @@ export function ThreeWayCycleArtboard({
     status?: "accepted" | "declined" | "pending" | null;
   };
 }) {
-  const THREE_WAY_BASE_VIEWBOX_WIDTH = 512;
+  const THREE_WAY_BASE_VIEWBOX_X = -24;
+  const THREE_WAY_BASE_VIEWBOX_WIDTH = 560;
   const THREE_WAY_VIEWBOX_HEIGHT = 580;
   const THREE_WAY_BASE_ASPECT_RATIO =
     THREE_WAY_BASE_VIEWBOX_WIDTH / THREE_WAY_VIEWBOX_HEIGHT;
@@ -131,7 +150,7 @@ export function ThreeWayCycleArtboard({
   const middlemanBadgeRef = useRef<SVGSVGElement | null>(null);
   const targetBadgeRef = useRef<SVGSVGElement | null>(null);
   const [viewBoxConfig, setViewBoxConfig] = useState({
-    x: 0,
+    x: THREE_WAY_BASE_VIEWBOX_X,
     width: THREE_WAY_BASE_VIEWBOX_WIDTH,
   });
 
@@ -148,16 +167,20 @@ export function ThreeWayCycleArtboard({
       setViewBoxConfig((currentViewBoxConfig) => {
         if (containerAspectRatio <= THREE_WAY_BASE_ASPECT_RATIO) {
           if (
-            currentViewBoxConfig.x === 0 &&
+            currentViewBoxConfig.x === THREE_WAY_BASE_VIEWBOX_X &&
             currentViewBoxConfig.width === THREE_WAY_BASE_VIEWBOX_WIDTH
           ) {
             return currentViewBoxConfig;
           }
-          return { x: 0, width: THREE_WAY_BASE_VIEWBOX_WIDTH };
+          return {
+            x: THREE_WAY_BASE_VIEWBOX_X,
+            width: THREE_WAY_BASE_VIEWBOX_WIDTH,
+          };
         }
 
         const pad = (containerAspectRatio - THREE_WAY_BASE_ASPECT_RATIO) / 2;
-        const nextX = pad * -THREE_WAY_BASE_VIEWBOX_WIDTH;
+        const nextX =
+          THREE_WAY_BASE_VIEWBOX_X - pad * THREE_WAY_BASE_VIEWBOX_WIDTH;
         const nextWidth =
           pad * 2 * THREE_WAY_BASE_VIEWBOX_WIDTH + THREE_WAY_BASE_VIEWBOX_WIDTH;
 
@@ -382,16 +405,9 @@ export function ThreeWayCycleArtboard({
             YOU
           </text>
         ) : (
-          <text
-            x="64"
-            y="363"
-            className="fill-link font-medium"
-            fontSize="24"
-            dominantBaseline="middle"
-            textAnchor="middle"
-          >
+          <ParticipantName cx={64} cy={363} className="text-link">
             {initiator.username}
-          </text>
+          </ParticipantName>
         )}
         {initiator.status && (
           <SvgBadge cx={64} cy={412} type={initiator.status} />
@@ -406,7 +422,7 @@ export function ThreeWayCycleArtboard({
           <text
             x="448"
             y="200"
-            className="fill-success font-extrabold"
+            className="fill-destructive font-extrabold"
             fontSize="32"
             dominantBaseline="middle"
             textAnchor="middle"
@@ -414,16 +430,9 @@ export function ThreeWayCycleArtboard({
             YOU
           </text>
         ) : (
-          <text
-            x="448"
-            y="200"
-            className="fill-success font-medium"
-            fontSize="24"
-            dominantBaseline="middle"
-            textAnchor="middle"
-          >
+          <ParticipantName cx={448} cy={200} className="text-destructive">
             {middleman.username}
-          </text>
+          </ParticipantName>
         )}
         {middleman.status && (
           <SvgBadge cx={448} cy={249} type={middleman.status} />
@@ -447,16 +456,9 @@ export function ThreeWayCycleArtboard({
             YOU
           </text>
         ) : (
-          <text
-            x="448"
-            y="512"
-            className="fill-muted-foreground font-medium"
-            fontSize="24"
-            dominantBaseline="middle"
-            textAnchor="middle"
-          >
+          <ParticipantName cx={448} cy={512} className="text-muted-foreground">
             {target.username}
-          </text>
+          </ParticipantName>
         )}
         {target.status && <SvgBadge cx={448} cy={561} type={target.status} />}
         <path
@@ -502,7 +504,7 @@ export function ThreeWayCycleArtboard({
           <rect
             width="100%"
             height="100%"
-            className="fill-success-surface"
+            className="fill-destructive-surface"
             rx="12"
           />
           <text
@@ -511,7 +513,7 @@ export function ThreeWayCycleArtboard({
             dominantBaseline="middle"
             textAnchor="middle"
             fill="currentColor"
-            className="text-secondary-700 dark:text-secondary-300 font-medium"
+            className="text-destructive font-medium"
             fontSize="20"
           >
             {middleman.index}
@@ -637,8 +639,9 @@ export function DirectSwapArtboard({
     status?: "accepted" | "declined" | "pending" | null;
   };
 }) {
-  const DIRECT_SWAP_BASE_VIEWBOX_WIDTH = 512;
-  const DIRECT_SWAP_VIEWBOX_HEIGHT = 272;
+  const DIRECT_SWAP_BASE_VIEWBOX_X = -24;
+  const DIRECT_SWAP_BASE_VIEWBOX_WIDTH = 560;
+  const DIRECT_SWAP_VIEWBOX_HEIGHT = 280;
   const DIRECT_SWAP_BASE_ASPECT_RATIO =
     DIRECT_SWAP_BASE_VIEWBOX_WIDTH / DIRECT_SWAP_VIEWBOX_HEIGHT;
 
@@ -646,7 +649,7 @@ export function DirectSwapArtboard({
   const yourBadgeRef = useRef<SVGSVGElement | null>(null);
   const otherBadgeRef = useRef<SVGSVGElement | null>(null);
   const [viewBoxConfig, setViewBoxConfig] = useState({
-    x: 0,
+    x: DIRECT_SWAP_BASE_VIEWBOX_X,
     width: DIRECT_SWAP_BASE_VIEWBOX_WIDTH,
   });
 
@@ -663,16 +666,20 @@ export function DirectSwapArtboard({
       setViewBoxConfig((currentViewBoxConfig) => {
         if (containerAspectRatio <= DIRECT_SWAP_BASE_ASPECT_RATIO) {
           if (
-            currentViewBoxConfig.x === 0 &&
+            currentViewBoxConfig.x === DIRECT_SWAP_BASE_VIEWBOX_X &&
             currentViewBoxConfig.width === DIRECT_SWAP_BASE_VIEWBOX_WIDTH
           ) {
             return currentViewBoxConfig;
           }
-          return { x: 0, width: DIRECT_SWAP_BASE_VIEWBOX_WIDTH };
+          return {
+            x: DIRECT_SWAP_BASE_VIEWBOX_X,
+            width: DIRECT_SWAP_BASE_VIEWBOX_WIDTH,
+          };
         }
 
         const pad = (containerAspectRatio - DIRECT_SWAP_BASE_ASPECT_RATIO) / 2;
-        const nextX = pad * -DIRECT_SWAP_BASE_VIEWBOX_WIDTH;
+        const nextX =
+          DIRECT_SWAP_BASE_VIEWBOX_X - pad * DIRECT_SWAP_BASE_VIEWBOX_WIDTH;
         const nextWidth =
           pad * 2 * DIRECT_SWAP_BASE_VIEWBOX_WIDTH +
           DIRECT_SWAP_BASE_VIEWBOX_WIDTH;
@@ -785,7 +792,7 @@ export function DirectSwapArtboard({
         {iam === "initiator" ? (
           <text
             x="64"
-            y="200"
+            y="208"
             className="fill-link font-extrabold"
             fontSize="32"
             dominantBaseline="middle"
@@ -794,19 +801,12 @@ export function DirectSwapArtboard({
             YOU
           </text>
         ) : (
-          <text
-            x="64"
-            y="200"
-            className="fill-link font-medium"
-            fontSize="24"
-            dominantBaseline="middle"
-            textAnchor="middle"
-          >
+          <ParticipantName cx={64} cy={208} className="text-link">
             {initiator.username}
-          </text>
+          </ParticipantName>
         )}
         {initiator.status && (
-          <SvgBadge cx={64} cy={249} type={initiator.status} />
+          <SvgBadge cx={64} cy={257} type={initiator.status} />
         )}
 
         <path
@@ -817,7 +817,7 @@ export function DirectSwapArtboard({
         {iam === "target" ? (
           <text
             x="448"
-            y="200"
+            y="208"
             className="fill-foreground font-extrabold"
             fontSize="32"
             dominantBaseline="middle"
@@ -826,18 +826,11 @@ export function DirectSwapArtboard({
             YOU
           </text>
         ) : (
-          <text
-            x="448"
-            y="200"
-            className="fill-muted-foreground font-medium"
-            fontSize="24"
-            dominantBaseline="middle"
-            textAnchor="middle"
-          >
+          <ParticipantName cx={448} cy={208} className="text-muted-foreground">
             {target.username}
-          </text>
+          </ParticipantName>
         )}
-        {target.status && <SvgBadge cx={448} cy={249} type={target.status} />}
+        {target.status && <SvgBadge cx={448} cy={257} type={target.status} />}
 
         <path
           d="M335.707 93.7071C336.098 93.3166 336.098 92.6834 335.707 92.2929L329.343 85.9289C328.953 85.5384 328.319 85.5384 327.929 85.9289C327.538 86.3195 327.538 86.9526 327.929 87.3431L333.586 93L327.929 98.6569C327.538 99.0474 327.538 99.6805 327.929 100.071C328.319 100.462 328.953 100.462 329.343 100.071L335.707 93.7071ZM155 93V94L335 94V93V92L155 92V93Z"

@@ -85,7 +85,7 @@
   --sidebar-ring: var(--primary-400);
 
   --artboard-target: var(--background-400);
-  --artboard-middleman: var(--secondary-400);
+  --artboard-middleman: #e11d48;
   --artboard-initiator: var(--primary-600);
 
   --safe-top: env(safe-area-inset-top, 0px);
@@ -132,7 +132,7 @@
   --sidebar-ring: var(--primary-400);
 
   --artboard-target: var(--background-400);
-  --artboard-middleman: var(--secondary-400);
+  --artboard-middleman: #fb5a78;
   --artboard-initiator: var(--primary-400);
 }
 

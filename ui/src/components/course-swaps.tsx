@@ -14,7 +14,7 @@ import { useAction } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { ReviewDialog, SwapPass, primaryAction, secondaryAction } from "./swap-pass";
+import { ReviewContent, ReviewDialog } from "./swap-diagram";
 import { DecisionPass } from "./swap-request-decision";
 import {
   Table,
@@ -47,22 +47,21 @@ type ThreeWayCycleMatch =
 
 type Match = DirectMatch | ThreeWayCycleMatch;
 
-function RequestPass({ code, match, onClose }: {
-  code: string;
+function RequestPass({ match, onClose }: {
   match: Match;
   onClose: () => void;
 }) {
   const send = useConvexActionState(useAction(api.actions.sendSwapRequest));
   return (
-    <SwapPass exchange={match} code={code}>
+    <ReviewContent exchange={match}>
       {send.error && <Alert variant="destructive"><AlertTitle>{send.error}</AlertTitle></Alert>}
       {send.isSuccess && (
         <Alert variant="success"><AlertTitle>Swap request sent successfully!</AlertTitle></Alert>
       )}
       <div className="flex gap-3">
-        <Button className={secondaryAction} variant="outline" onClick={onClose}>Cancel</Button>
+        <Button className="h-11 flex-1" variant="outline" onClick={onClose}>Cancel</Button>
         <Button
-          className={primaryAction}
+          className="h-11 flex-1"
           onClick={() => send.handle({
             targetSwapperId: match.target.id,
             middlemanSwapperId: "middleman" in match ? match.middleman.id : undefined,
@@ -73,7 +72,7 @@ function RequestPass({ code, match, onClose }: {
           Request Swap
         </Button>
       </div>
-    </SwapPass>
+    </ReviewContent>
   );
 }
 
@@ -432,18 +431,17 @@ export function CourseSwapMatches({
 
       {selected && (
         <ReviewDialog
-          title={selected.status ? "Swap request" : "Review match"}
+          title={selected.status ? `${code} Swap Request` : `${code} Swap Match`}
           onClose={() => setSelected(null)}
         >
           {selected.status ? (
             <DecisionPass
-              code={code}
               request={active ?? selected}
               warning={matchWarning(active ?? selected)}
               unavailable={!active}
             />
           ) : (
-            <RequestPass code={code} match={selected} onClose={() => setSelected(null)} />
+            <RequestPass match={selected} onClose={() => setSelected(null)} />
           )}
         </ReviewDialog>
       )}

@@ -3,12 +3,13 @@
 import { useAction } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { Loader2 } from "lucide-react";
-import Link from "next/link";
+import { useState } from "react";
 import { swapTerms, type Exchange } from "@/lib/swap-terms";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { primaryAction, secondaryAction, SwapPass } from "./swap-pass";
+import { ReviewContent, SwapDiagram } from "./swap-diagram";
 import { Alert, AlertTitle } from "./ui/alert";
+import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import {
   DropdownMenu,
@@ -23,20 +24,53 @@ type DecisionRequest = Exchange & {
   isCompleted: boolean;
 };
 
-export function DecisionPass({ request, code, encryptedPayload, warning, unavailable }: {
+function DeclineMenu({ disabled, isDeclining, onDecline }: {
+  disabled: boolean;
+  isDeclining?: boolean;
+  onDecline: (disableCourse: boolean) => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={
+        <Button variant="outline" className="h-11 flex-1" disabled={disabled}>
+          {isDeclining && <Loader2 className="animate-spin" />}
+          Decline
+        </Button>
+      } />
+      <DropdownMenuContent side="top" align="start" className="w-72 max-w-[calc(100vw-2rem)]">
+        <DropdownMenuItem onClick={() => onDecline(false)}>
+          <div className="flex flex-col gap-0.5">
+            <span>Decline This Request</span>
+            <span className="text-xs text-muted-foreground">
+              Your other requests for this course stay active.
+            </span>
+          </div>
+        </DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" onClick={() => onDecline(true)}>
+          <div className="flex flex-col gap-0.5">
+            <span>Decline and Disable Course Requests</span>
+            <span className="text-xs text-muted-foreground">
+              Also declines all other requests for this course.
+            </span>
+          </div>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function DecisionPass({ request, warning, unavailable }: {
   request: DecisionRequest;
-  code: string;
-  encryptedPayload?: string;
   warning?: string;
   unavailable?: boolean;
 }) {
   const decide = useAction(api.actions.handleSwapRequestDecision);
-  const decideByLink = useAction(api.actions.handleSwapRequestDecisionByEncryptedPayload);
   const state = useConvexActionState(async (action: "accept" | "decline", disable = false) => {
-    const args = { action, shouldMarkAsSwappedIfDecline: disable };
-    const result = encryptedPayload
-      ? await decideByLink({ ...args, encryptedPayload })
-      : await decide({ ...args, requestId: request.requestId });
+    const result = await decide({
+      action,
+      shouldMarkAsSwappedIfDecline: disable,
+      requestId: request.requestId,
+    });
     return { result, action };
   });
   const current = state.data?.result ?? request;
@@ -44,7 +78,7 @@ export function DecisionPass({ request, code, encryptedPayload, warning, unavail
   const closed = unavailable && !current.isCompleted && !state.isPending;
   const canDecide = !closed && !current.isCompleted && !viewer.hasAccepted && !state.isSuccess;
   return (
-    <SwapPass exchange={current} code={code}>
+    <ReviewContent exchange={current} isCompleted={current.isCompleted}>
       {state.error && <Alert variant="destructive"><AlertTitle>{state.error}</AlertTitle></Alert>}
       {state.data && (
         <Alert variant="success">
@@ -56,40 +90,24 @@ export function DecisionPass({ request, code, encryptedPayload, warning, unavail
         <>
           {warning && <Alert variant="warning"><AlertTitle>{warning}</AlertTitle></Alert>}
           <div className="flex gap-3">
-            <DropdownMenu>
-              <DropdownMenuTrigger render={
-                <Button variant="outline" className={secondaryAction} disabled={state.isPending}>
-                  Decline
-                </Button>
-              } />
-              <DropdownMenuContent side="top" align="start" className="w-72 max-w-[calc(100vw-2rem)]">
-                <DropdownMenuItem onClick={() => state.handle("decline")}>
-                  Decline This Request
-                </DropdownMenuItem>
-                <DropdownMenuItem variant="destructive" onClick={() => state.handle("decline", true)}>
-                  <div className="flex flex-col gap-0.5">
-                    <span>Decline and Disable Course Requests</span>
-                    <span className="text-xs text-muted-foreground">
-                      Also declines all other requests for this course.
-                    </span>
-                  </div>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Button className={primaryAction} disabled={state.isPending} onClick={() => state.handle("accept")}>
+            <DeclineMenu
+              disabled={state.isPending}
+              onDecline={disableCourse => state.handle("decline", disableCourse)}
+            />
+            <Button className="h-11 flex-1" disabled={state.isPending} onClick={() => state.handle("accept")}>
               {state.isPending && <Loader2 className="animate-spin" />} Accept
             </Button>
           </div>
         </>
       ) : (
-        <div role="status" className="text-slate-200 wrap-anywhere">
+        <div role="status" className="text-muted-foreground wrap-anywhere">
           {closed ? "This request is no longer pending." :
             !current.isCompleted ? `Waiting for ${waiting.join(" and ")}` :
             waiting.length === 0 ? "Coordinate on Telegram and finish the swap in STARS." :
             !state.data && "Request declined."}
         </div>
       )}
-    </SwapPass>
+    </ReviewContent>
   );
 }
 
@@ -97,15 +115,66 @@ export function SwapRequestDecision({ request, encryptedPayload }: {
   request: FunctionReturnType<typeof api.actions.getSwapRequestByEncryptedPayload>;
   encryptedPayload: string;
 }) {
+  const [lastAction, setLastAction] = useState<"accept" | "decline" | null>(null);
+  const decide = useAction(api.actions.handleSwapRequestDecisionByEncryptedPayload);
+  const state = useConvexActionState(decide);
+  const current = state.data ?? request;
+  const { viewer, waiting } = swapTerms(current);
+  const isDisabled = state.isPending || current.isCompleted || viewer.hasAccepted;
+
+  let status = <Badge variant="warning">Pending</Badge>;
+  if (current.isCompleted && waiting.length === 0) {
+    status = <Badge variant="success">Completed</Badge>;
+  } else if (current.isCompleted) {
+    status = <Badge variant="declined">Declined</Badge>;
+  }
+
+  function handle(action: "accept" | "decline", disableCourse = false) {
+    setLastAction(action);
+    state.handle({ encryptedPayload, action, shouldMarkAsSwappedIfDecline: disableCourse });
+  }
+
   return (
-    <main className="h-screen-safe overflow-y-auto bg-[#101624] px-4 py-10 text-white">
-      <div className="mx-auto max-w-md space-y-5">
-        <h1 className="text-xl font-semibold tracking-tight">Swap request</h1>
-        <DecisionPass request={request} code={request.course.code} encryptedPayload={encryptedPayload} />
-        <Link href="/swap" className="inline-block text-sm font-medium text-[#a0efda] hover:underline">
-          My Swaps
-        </Link>
+    <div className="h-screen-safe flex w-full flex-col">
+      <main className="min-h-0 flex-1 overflow-y-auto px-4 py-8 lg:py-12">
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-3">
+          <h1 className="max-w-md text-xl font-bold tracking-tight wrap-anywhere lg:text-2xl">
+            {current.course.code} {current.course.name} Swap Request
+          </h1>
+          {status}
+          <div className="mt-5">
+            <SwapDiagram exchange={current} isCompleted={current.isCompleted} large />
+          </div>
+        </div>
+      </main>
+
+      <div className="border-t bg-card px-4 pt-4 pb-12">
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-3">
+          {state.error && (
+            <Alert variant="destructive"><AlertTitle>{state.error}</AlertTitle></Alert>
+          )}
+          {state.isSuccess && (
+            <Alert variant="success">
+              <AlertTitle>
+                {lastAction === "accept"
+                  ? "Request accepted successfully."
+                  : "Request declined successfully."}
+              </AlertTitle>
+            </Alert>
+          )}
+          <div className="flex gap-3">
+            <DeclineMenu
+              disabled={isDisabled}
+              isDeclining={state.isPending && lastAction === "decline"}
+              onDecline={disableCourse => handle("decline", disableCourse)}
+            />
+            <Button className="h-11 flex-1" disabled={isDisabled} onClick={() => handle("accept")}>
+              {state.isPending && lastAction === "accept" && <Loader2 className="animate-spin" />}
+              Accept
+            </Button>
+          </div>
+        </div>
       </div>
-    </main>
+    </div>
   );
 }

@@ -6,16 +6,18 @@ import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { useState } from "react";
 import { swapTerms } from "@/lib/swap-terms";
+import { getProfileImageUrl } from "@/lib/user";
 import { cn } from "@/lib/utils";
 import { api } from "../../convex/_generated/api";
-import { ReviewDialog } from "./swap-pass";
+import { ReviewDialog } from "./swap-diagram";
 import { DecisionPass } from "./swap-request-decision";
+import { Badge } from "./ui/badge";
 import { Skeleton } from "./ui/skeleton";
 import { useQueryWithStatus } from "./use-convex-hooks";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 
 type Course = FunctionReturnType<typeof api.tasks.getAllRequests>[number];
-type Pending = Course["pending"][number];
+type Pending = Course["pending"][number] & { courseName: string };
 
 const list = "divide-y overflow-hidden rounded-2xl border bg-card shadow-xs";
 const row = "items-center gap-x-3 p-4 sm:px-5 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring transition-colors";
@@ -48,23 +50,29 @@ function Requests({ pending }: { pending: Pending[] }) {
             {count > 0 && <span className="text-sm font-medium text-link">{count} awaiting your decision</span>}
           </div>
           <ul className={list}>
-            {requests.map(({ request, viewer, from, waiting }) => (
+            {requests.map(({ request, viewer }) => (
               <li key={request.requestId}>
                 <button
                   type="button"
                   onClick={() => setSelected(request)}
-                  className={cn(row, "grid w-full cursor-pointer grid-cols-[1fr_auto_auto] gap-y-2 text-left sm:grid-cols-[1.2fr_1fr_1fr_auto]")}
+                  className={cn(row, "grid w-full cursor-pointer grid-cols-[1fr_auto_auto] gap-y-3 text-left sm:grid-cols-[1.2fr_1fr_1fr_auto]")}
                 >
-                  <span className="min-w-0">
-                    <strong className="tracking-tight">{request.code}</strong>
-                    <span className="block text-sm text-muted-foreground">{request.middleman ? "Three-way" : "Direct"}</span>
+                  <span className="contents min-w-0 sm:block">
+                    <strong className="font-semibold tracking-tight">{request.code}</strong>
+                    <span className="order-1 col-span-3 -mt-2 block truncate text-sm text-muted-foreground sm:mt-1">{request.courseName}</span>
                   </span>
-                  <IndexChange give={viewer.index} receive={from.index} />
-                  <span className={cn("col-span-2 text-sm font-medium wrap-anywhere sm:col-span-1 sm:text-right",
-                    viewer.hasAccepted ? "text-muted-foreground" : "text-link")}>
-                    {viewer.hasAccepted ? `Waiting for ${waiting.join(" and ")}` : "Review request"}
+                  <span className="order-1 col-span-3 flex flex-wrap items-center gap-4 font-semibold tabular-nums sm:order-none sm:col-span-1">
+                    {[request.initiator, request.target, request.middleman].map(person => person && person !== viewer && (
+                      <span key={person.username} className="flex items-center gap-2">
+                        <img src={getProfileImageUrl(person.username)} alt={person.username} className="size-8 rounded-full" />
+                        {person.index}
+                      </span>
+                    ))}
                   </span>
-                  <ChevronRight aria-hidden className="col-start-3 row-span-2 row-start-1 size-4 text-muted-foreground sm:col-start-4 sm:row-span-1" />
+                  <Badge variant="warning" className="justify-self-end">
+                    {viewer.hasAccepted ? "Pending" : "Requested by Someone!"}
+                  </Badge>
+                  <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
                 </button>
               </li>
             ))}
@@ -72,9 +80,8 @@ function Requests({ pending }: { pending: Pending[] }) {
         </section>
       )}
       {selected && (
-        <ReviewDialog title="Swap request" onClose={() => setSelected(null)}>
+        <ReviewDialog title={`${selected.code} Swap Request`} onClose={() => setSelected(null)}>
           <DecisionPass
-            code={selected.code}
             request={current ?? selected}
             unavailable={!current}
             warning={current?.mismatch ? "This index is no longer in your preferences." : undefined}
@@ -87,7 +94,7 @@ function Requests({ pending }: { pending: Pending[] }) {
 
 function courseStatus(course: Course) {
   if (course.type === "swapped") return "Swapped";
-  if (course.type === "pending") return `${course.pending.length} pending`;
+  if (course.type === "pending") return <Badge variant="warning">{course.pending.length} pending</Badge>;
   const count = course.directMatchCount;
   return count ? `${count} direct ${count === 1 ? "match" : "matches"}` : "Open";
 }
@@ -124,7 +131,7 @@ export function MySwaps({ inbox = false }: { inbox?: boolean }) {
 
   return (
     <>
-      {inbox && <Requests pending={res.data.flatMap(r => r.pending)} />}
+      {inbox && <Requests pending={res.data.flatMap(r => r.pending.map(p => ({ ...p, courseName: r.course.name })))} />}
       {inbox && <h2 className="mb-3 text-xl font-semibold tracking-tight">Courses</h2>}
       <ul className={list}>
         {res.data.map(request => (

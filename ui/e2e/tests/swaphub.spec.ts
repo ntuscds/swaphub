@@ -364,9 +364,10 @@ test.describe.serial("SwapHub full E2E", () => {
     await expect(rows.first()).toContainText("CC0003");
     await rows.first().click();
     const pass = page.getByRole("dialog");
-    await expect(pass).toContainText("To albert_ccds");
-    await expect(pass).toContainText("From derrick_ccds");
-    await expect(pass.locator("dd")).toHaveText(["2", "To albert_ccds", "3", "From derrick_ccds"]);
+    await expect(pass.getByRole("list", { name: "Swap sequence" }).getByRole("listitem")).toHaveText([
+      /albert_ccds.*1.*You.*2/,
+      /albert_ccds.*2.*derrick_ccds.*3/,
+    ]);
     await pass.getByRole("button", { name: "Accept" }).click();
     await expect(pass).toContainText("Waiting for derrick_ccds");
     await pass.getByRole("button", { name: "Close" }).click();
@@ -377,7 +378,9 @@ test.describe.serial("SwapHub full E2E", () => {
     await expect(pass.getByRole("button", { name: "Accept" })).toHaveCount(0);
     await pass.getByRole("button", { name: "Close" }).click();
     await rows.first().click();
-    await expect(pass.locator("dd")).toHaveText(["2", "1"]);
+    await expect(pass).toContainText("CC0005 Swap Request");
+    await expect(pass.getByRole("list", { name: "Swap sequence" }).getByRole("listitem"))
+      .toHaveText([/albert_ccds.*1.*You.*2/]);
     await pass.getByRole("button", { name: "Decline" }).click();
     await page.getByText("Decline This Request", { exact: true }).click();
     await expect(pass).toContainText("Request declined successfully.");
