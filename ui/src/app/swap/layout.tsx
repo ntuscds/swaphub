@@ -18,7 +18,7 @@ export default function Layout({ children }: PropsWithChildren) {
             {course ? <Link href="/swap">My Swaps</Link> : "My Swaps"}
           </h1>
           <p className="mt-1 text-xs text-muted-foreground">
-            AY {CurrentAcadYear.ay} · Semester {CurrentAcadYear.semester}
+            AY {CurrentAcadYear.ay} Semester {CurrentAcadYear.semester}
           </p>
         </div>
         <SwapRequestModal />
