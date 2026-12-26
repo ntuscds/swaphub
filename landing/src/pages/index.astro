@@ -878,12 +878,11 @@ const TEAM = [
           planeId: "hero-plane",
           startAngle: 225,
           endAngle: 315,
-          scaleMultiplier: 0.72,
           getEllipse: (width, height) => ({
-            cx: width * 0.68,
-            cy: height * 0.71,
-            rx: width * 0.35,
-            ry: height * 0.54,
+            cx: width / 2,
+            cy: height,
+            rx: width / 2,
+            ry: (height * 2) / 3,
           }),
         });
 
