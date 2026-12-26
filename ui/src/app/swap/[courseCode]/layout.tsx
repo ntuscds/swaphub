@@ -20,7 +20,7 @@ const loadCourseHeader = cache((courseCode: string, acadYear: AcadYear) =>
 function EditCourseHeaderFallback() {
   return (
     <div className="flex flex-col gap-2">
-      <Skeleton className="h-7 w-3/4 max-w-md" />
+      <Skeleton className="h-8 w-3/4 max-w-md" />
       <Skeleton className="h-6 w-24" />
     </div>
   );
@@ -33,7 +33,7 @@ async function EditCourseHeader({ courseCode }: { courseCode: string }) {
   }
   return (
     <div className="flex flex-col gap-2">
-      <h1 className="text-xl font-bold tracking-tight lg:text-2xl xl:text-3xl">
+      <h1 className="text-2xl font-bold tracking-tight xl:text-3xl">
         <span className="text-link">{data.code}</span> {data.name}
       </h1>
       {data.isHot && <Badge variant="secondary">HOT!</Badge>}
