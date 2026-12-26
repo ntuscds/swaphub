@@ -9,6 +9,7 @@ import { Providers } from "@/components/providers";
 import { ProfileMenu, ThemeSwitcher } from "@/components/navbar";
 import { cn } from "@/lib/utils";
 import { Inter } from "next/font/google";
+import Image from "next/image";
 import Link from "next/link";
 import {
   AUTH_SESSION_COOKIE,
@@ -28,7 +29,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { ArrowRightLeft, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -83,7 +84,14 @@ export const viewport: Viewport = {
 function Brand() {
   return (
     <Link href="/swap" className="inline-flex items-center gap-2 text-lg font-bold tracking-tight">
-      <ArrowRightLeft aria-hidden className="size-8 rounded-[10px] bg-primary p-1.5 text-primary-foreground" />
+      <Image
+        src="/scds-apple-touch-icon.png"
+        alt=""
+        width={32}
+        height={32}
+        unoptimized
+        className="size-8 rounded-lg"
+      />
       SwapHub
     </Link>
   );
